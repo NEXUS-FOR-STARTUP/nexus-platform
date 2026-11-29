@@ -44,13 +44,13 @@ export function NewsTable({
   return (
     <>
       <div className="overflow-x-auto rounded-xl border border-border-app bg-surface-app">
-        <Table verticalSpacing="sm" horizontalSpacing="md" highlightOnHover>
+        <Table verticalSpacing="sm" horizontalSpacing="md" highlightOnHover style={{ minWidth: 980 }}>
           <Table.Thead>
             <Table.Tr className="border-b border-border-app">
               <Table.Th style={{ width: 110 }}>Ảnh</Table.Th>
               <Table.Th>Tiêu đề</Table.Th>
-              <Table.Th style={{ width: 100 }}>Loại</Table.Th>
-              <Table.Th style={{ width: 120 }}>Trạng thái</Table.Th>
+              <Table.Th style={{ width: 132, minWidth: 132 }}>Loại</Table.Th>
+              <Table.Th style={{ width: 160, minWidth: 160 }}>Trạng thái</Table.Th>
               <Table.Th style={{ width: 130 }}>Cập nhật</Table.Th>
               <Table.Th style={{ width: 60 }}></Table.Th>
             </Table.Tr>

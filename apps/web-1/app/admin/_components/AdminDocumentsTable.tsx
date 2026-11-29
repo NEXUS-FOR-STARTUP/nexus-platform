@@ -222,13 +222,13 @@ export default function AdminDocumentsTable({
       </Group>
 
       {/* Table */}
-      <Table.ScrollContainer minWidth={800}>
+      <Table.ScrollContainer minWidth={1100}>
         <Table striped highlightOnHover withTableBorder withColumnBorders verticalSpacing="sm" horizontalSpacing="md">
           <Table.Thead className="bg-brand-soft">
             <Table.Tr>
               <Table.Th className="text-left min-w-[200px]">Tên tài liệu</Table.Th>
-              <Table.Th className="text-left w-20">Định dạng</Table.Th>
-              <Table.Th className="text-left w-28">Loại</Table.Th>
+              <Table.Th className="text-left" style={{ width: 100, minWidth: 100 }}>Định dạng</Table.Th>
+              <Table.Th className="text-left" style={{ width: 180, minWidth: 180 }}>Loại</Table.Th>
               <Table.Th className="text-left min-w-[150px]">Dự án liên quan</Table.Th>
               <Table.Th className="text-left min-w-[150px]">Người tải lên</Table.Th>
               <Table.Th className="text-left min-w-[140px]">Ngày tải</Table.Th>
@@ -272,7 +272,7 @@ export default function AdminDocumentsTable({
 
                   {/* Extension */}
                   <Table.Td className="font-mono text-base">
-                    <Badge color="gray" variant="light" size="sm">
+                    <Badge color="gray" variant="light" size="sm" title={doc.extension ? `.${doc.extension.toUpperCase()}` : "RAW"}>
                       {doc.extension ? `.${doc.extension.toUpperCase()}` : "RAW"}
                     </Badge>
                   </Table.Td>
@@ -280,7 +280,7 @@ export default function AdminDocumentsTable({
                   {/* Doc type */}
                   <Table.Td>
                     <div className="flex flex-col gap-1 items-start">
-                      <Badge color="blue" variant="light" size="sm">
+                      <Badge color="blue" variant="light" size="sm" title={doc.doc_type}>
                         {doc.doc_type}
                       </Badge>
                       {doc.superseded_at && (
