@@ -148,7 +148,7 @@ export default function AdminPaymentVerificationTable({
               <Table.Th className="text-left">Người nộp</Table.Th>
               <Table.Th className="text-left">Số tiền</Table.Th>
               <Table.Th className="text-left">Nội dung chuyển khoản</Table.Th>
-              <Table.Th className="text-left">Mã GD ngân hàng</Table.Th>
+              <Table.Th className="text-left">Mã giao dịch ngân hàng</Table.Th>
               <Table.Th className="text-left">Thời gian gửi</Table.Th>
               <Table.Th className="text-left">Biên lai giao dịch</Table.Th>
               <Table.Th className="text-center w-28">Thao tác</Table.Th>

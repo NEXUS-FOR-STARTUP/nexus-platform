@@ -143,7 +143,7 @@ export default function AdminDepositVerificationTable({
               <Table.Th className="text-left">Nội dung chuyển khoản</Table.Th>
               <Table.Th className="text-left">Số tiền</Table.Th>
               <Table.Th className="text-left">Đã mua</Table.Th>
-              <Table.Th className="text-left">Mã GD ngân hàng</Table.Th>
+              <Table.Th className="text-left">Mã giao dịch ngân hàng</Table.Th>
               <Table.Th className="text-left">Thời gian</Table.Th>
               <Table.Th className="text-left">Biên lai</Table.Th>
               <Table.Th className="text-center w-28">Thao tác</Table.Th>
