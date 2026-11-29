@@ -1,4 +1,4 @@
-import { test, describe } from "node:test";
+import { test, describe, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { setUserDevFlagUseCase } from "../../../modules/admin/application/set-user-dev-flag.usecase.js";
 import { prisma } from "../../../db.js";
@@ -9,7 +9,17 @@ describe("setUserDevFlagUseCase", () => {
   const originalUpdate = prisma.user.update;
   const originalNodeEnv = process.env.NODE_ENV;
 
-  process.env.NODE_ENV = "test";
+  before(() => {
+    process.env.NODE_ENV = "test";
+  });
+
+  after(() => {
+    if (originalNodeEnv === undefined) {
+      delete process.env.NODE_ENV;
+    } else {
+      process.env.NODE_ENV = originalNodeEnv;
+    }
+  });
 
   test("rejects a missing user", async () => {
     prisma.user.findUnique = (async () => null) as unknown as typeof prisma.user.findUnique;
@@ -82,11 +92,6 @@ describe("setUserDevFlagUseCase", () => {
     } finally {
       prisma.user.findUnique = originalFindUnique;
       prisma.user.update = originalUpdate;
-      if (originalNodeEnv === undefined) {
-        delete process.env.NODE_ENV;
-      } else {
-        process.env.NODE_ENV = originalNodeEnv;
-      }
     }
   });
 });
