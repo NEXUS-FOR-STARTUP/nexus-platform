@@ -64,20 +64,17 @@ docker push lgdlong/nexus-api:latest
 docker compose -f docker-compose.prod.yml pull api
 ```
 
-### 4. Restart Container
+### 4. Chạy Migration trên VPS — trước khi restart API
+
+Migration phải chạy bằng container one-off từ **image mới**, trước khi container API mới start. Nếu API mới select cột chưa tồn tại, API sẽ fail.
 
 ```bash
-docker compose -f docker-compose.prod.yml up -d api
+docker compose -f docker-compose.prod.yml --env-file .env.prod pull api
+docker compose -f docker-compose.prod.yml --env-file .env.prod run --rm --no-deps \
+  -v "$PWD/scripts/migrate.sh:/tmp/migrate.sh:ro" \
+  api sh /tmp/migrate.sh deploy
 ```
 
-### 5. Chạy Migration
-
-```bash
-make migrate
-# hoặc:
-docker compose -f docker-compose.prod.yml --env-file .env.prod exec api \
-  bun x prisma migrate deploy --schema prisma/schema.prisma
-```
 Output kỳ vọng:
 ```
 Prisma Migrate deployed the following migration(s):
@@ -85,6 +82,14 @@ Prisma Migrate deployed the following migration(s):
 
 ✔ All migrations have been successfully applied.
 ```
+
+### 5. Restart Container
+
+```bash
+docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --no-deps api
+```
+
+> Không dùng `make migrate` cho bước này khi migration đi kèm code mới: `make migrate` exec vào container API **đang chạy**, nên nó không thấy migration nằm trong image mới. `make migrate` vẫn dùng được sau khi API mới đã chạy, hoặc khi migration chỉ thay đổi tương thích ngược.
 
 ## Verify
 
@@ -112,10 +117,12 @@ docker compose -f docker-compose.prod.yml --env-file .env.prod exec api \
 ## Quick — One-liner
 
 ```bash
-# Pull, restart, migrate
-docker compose -f docker-compose.prod.yml pull api && \
-  docker compose -f docker-compose.prod.yml up -d api && \
-  make migrate
+# Pull new image, migrate with the new image, then restart API
+docker compose -f docker-compose.prod.yml --env-file .env.prod pull api && \
+  docker compose -f docker-compose.prod.yml --env-file .env.prod run --rm --no-deps \
+    -v "$PWD/scripts/migrate.sh:/tmp/migrate.sh:ro" \
+    api sh /tmp/migrate.sh deploy && \
+  docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --no-deps api
 ```
 
 ## Troubleshooting
