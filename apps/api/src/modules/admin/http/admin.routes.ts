@@ -22,6 +22,8 @@ import {
   unbanUserHandler,
   assignUserRoleHandler,
   exportAdminDataHandler,
+  listAdminOrdersHandler,
+  getAdminOrderDetailHandler,
   listDiscountCodesHandler,
   createDiscountCodeHandler,
   updateDiscountCodeHandler,
@@ -42,6 +44,9 @@ import { receivablesAdminRouter } from "../../receivables/http/receivables.route
 export const adminRouter = new Hono();
 
 adminRouter.get("/exports", exportAdminDataHandler);
+
+adminRouter.get("/orders", listAdminOrdersHandler);
+adminRouter.get("/orders/:id", getAdminOrderDetailHandler);
 
 adminRouter.get("/cases", listAdminCasesHandler);
 adminRouter.get("/cases/:id", getAdminCaseDetailHandler);

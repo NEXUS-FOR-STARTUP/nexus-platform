@@ -1,4 +1,5 @@
 import { findDepositsAdmin, countDepositsAdmin } from "../infrastructure/persistence/deposit.repository.js";
+import { sumPurchasesByDepositIds } from "./deposit-purchases.js";
 import { AppError } from "../../../shared/domain/app-error.js";
 
 export async function listAllDepositsUseCase(
@@ -12,9 +13,12 @@ export async function listAllDepositsUseCase(
     countDepositsAdmin(opts.status),
   ]);
 
+  const purchases = await sumPurchasesByDepositIds(deposits.map((d) => d.id));
+
   return {
     deposits: deposits.map((d) => ({
       id: d.id,
+      purchases: purchases.get(d.id) ?? { orders: 0, amount: 0, credits: 0 },
       user: d.user ? { id: d.user.id, name: d.user.name, display_username: d.user.display_username } : null,
       amount: d.amount,
       transfer_content: d.transfer_content,

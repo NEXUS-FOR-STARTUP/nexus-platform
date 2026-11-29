@@ -25,6 +25,8 @@ import { banUserUseCase } from "../application/ban-user.usecase.js";
 import { unbanUserUseCase } from "../application/unban-user.usecase.js";
 import { assignUserRoleUseCase } from "../application/assign-user-role.usecase.js";
 import { exportAdminDataUseCase, parseExportResource } from "../application/export-admin-data.usecase.js";
+import { listAdminOrdersUseCase } from "../application/list-admin-orders.usecase.js";
+import { getAdminOrderDetailUseCase } from "../application/get-admin-order-detail.usecase.js";
 
 
 // ---------------------------------------------------------------------------
@@ -43,6 +45,42 @@ export async function getAdminSession(c: Context) {
     return { ok: false as const, error: "Không có quyền quản trị", status: 403 as const };
   }
   return { ok: true as const, session };
+}
+
+// ---------------------------------------------------------------------------
+// GET /api/admin/orders — List orders with funding/reconciliation (read-only)
+// ---------------------------------------------------------------------------
+
+export async function listAdminOrdersHandler(c: Context) {
+  const authResult = await getAdminSession(c);
+  if (!authResult.ok) {
+    return c.json({ code: "FORBIDDEN", message: authResult.error }, authResult.status);
+  }
+
+  try {
+    const result = await listAdminOrdersUseCase(c.req.query());
+    return c.json(result);
+  } catch (error: unknown) {
+    return handleError(c, error);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// GET /api/admin/orders/:id — Order detail: items, credits, funding lines, ledger
+// ---------------------------------------------------------------------------
+
+export async function getAdminOrderDetailHandler(c: Context) {
+  const authResult = await getAdminSession(c);
+  if (!authResult.ok) {
+    return c.json({ code: "FORBIDDEN", message: authResult.error }, authResult.status);
+  }
+
+  try {
+    const result = await getAdminOrderDetailUseCase(c.req.param("id") || "");
+    return c.json(result);
+  } catch (error: unknown) {
+    return handleError(c, error);
+  }
 }
 
 // ---------------------------------------------------------------------------
