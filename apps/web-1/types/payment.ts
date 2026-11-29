@@ -57,6 +57,7 @@ export interface Deposit {
   verification_source: string | null;
   created_at: string;
   user?: { id: string; name: string; display_username?: string | null };
+  purchases?: { orders: number; amount: number; credits: number };
 }
 
 export interface Order {

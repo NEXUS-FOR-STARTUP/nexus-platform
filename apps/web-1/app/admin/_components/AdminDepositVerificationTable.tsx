@@ -142,6 +142,7 @@ export default function AdminDepositVerificationTable({
               <Table.Th className="text-left">Người nạp</Table.Th>
               <Table.Th className="text-left">Nội dung chuyển khoản</Table.Th>
               <Table.Th className="text-left">Số tiền</Table.Th>
+              <Table.Th className="text-left">Đã mua</Table.Th>
               <Table.Th className="text-left">Mã GD ngân hàng</Table.Th>
               <Table.Th className="text-left">Thời gian</Table.Th>
               <Table.Th className="text-left">Biên lai</Table.Th>
@@ -151,7 +152,7 @@ export default function AdminDepositVerificationTable({
           <Table.Tbody>
             {filteredAndSortedDeposits.length === 0 ? (
               <Table.Tr>
-                <Table.Td colSpan={7} className="text-center py-8 text-text-muted font-body text-xs">
+                <Table.Td colSpan={8} className="text-center py-8 text-text-muted font-body text-xs">
                   Không tìm thấy kết quả phù hợp với bộ lọc hiện tại.
                 </Table.Td>
               </Table.Tr>
@@ -166,6 +167,11 @@ export default function AdminDepositVerificationTable({
                   </Table.Td>
                   <Table.Td className="font-heading font-semibold text-red-600 text-xs">
                     {formatPrice(deposit.amount)}
+                  </Table.Td>
+                  <Table.Td className="text-text-subtle text-xs">
+                    {deposit.purchases && deposit.purchases.orders > 0
+                      ? `${deposit.purchases.orders} đơn · ${formatPrice(deposit.purchases.amount)} · ${deposit.purchases.credits} lượt`
+                      : "0 đơn"}
                   </Table.Td>
                   <Table.Td className="text-text-subtle font-mono text-xs">
                     {deposit.bank_transaction_id || "—"}

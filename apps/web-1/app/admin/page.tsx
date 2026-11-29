@@ -18,10 +18,11 @@ import StatsDashboard from "./_components/StatsDashboard";
 import RejectionReasonModal from "./_components/RejectionReasonModal";
 import ApprovePaymentModal from "./_components/ApprovePaymentModal";
 import AdminExportMenu from "./_components/AdminExportMenu";
+import AdminOrdersTab from "./_components/AdminOrdersTab";
 import { useAdminStats } from "./hooks/useAdminStats";
 import { useAdminWorkerStats } from "./hooks/useAdminWorkers";
 import LoadingSkeleton from "@/components/ui/LoadingSkeleton";
-import { Shield, CreditCard, UserCheck, CheckCircle, FileText, Gear as Settings, ChartBar as BarChart3, Kanban as FolderKanban, Pulse as Activity, Users, Clock, Robot as Bot, Newspaper } from "@phosphor-icons/react";
+import { Shield, CreditCard, Receipt, UserCheck, CheckCircle, FileText, Gear as Settings, ChartBar as BarChart3, Kanban as FolderKanban, Pulse as Activity, Users, Clock, Robot as Bot, Newspaper } from "@phosphor-icons/react";
 import { Tooltip, UnstyledButton, Title, Text, Badge, Divider } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import classes from "../../components/layout/DoubleNavbar.module.css";
@@ -45,7 +46,7 @@ function AdminHubPageInner() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const [caseFilter, setCaseFilter] = useState<"all" | "triage" | "intake" | "unassigned" | "assigned" | "crud">("all");
-  const VALID_TABS = ["payments", "cases", "documents", "packages", "stats", "users", "workers", "news"] as const;
+  const VALID_TABS = ["payments", "orders", "cases", "documents", "packages", "stats", "users", "workers", "news"] as const;
   type AdminTab = typeof VALID_TABS[number];
   const rawTab = searchParams.get("tab");
   const activeSection: AdminTab = (VALID_TABS as readonly string[]).includes(rawTab ?? "") ? (rawTab as AdminTab) : "stats";
@@ -277,6 +278,13 @@ function AdminHubPageInner() {
         icon: CreditCard,
       };
     }
+    if (activeSection === "orders") {
+      return {
+        title: "Quản lý đơn hàng",
+        description: "Theo dõi đơn, lượt đã cộng và đối soát nguồn tiền nạp.",
+        icon: Receipt,
+      };
+    }
     if (activeSection === "cases") {
       if (caseFilter === "crud") {
         return {
@@ -384,6 +392,16 @@ function AdminHubPageInner() {
                 </UnstyledButton>
               </Tooltip>
 
+              <Tooltip label="Quản lý đơn hàng" position="right" withArrow>
+                <UnstyledButton
+                  onClick={() => setActiveSection("orders")}
+                  className={classes.mainLink}
+                  data-active={activeSection === "orders" || undefined}
+                >
+                  <Receipt className="w-6 h-6" />
+                </UnstyledButton>
+              </Tooltip>
+
               <Tooltip label="Duyệt & Phân công" position="right" withArrow>
                 <UnstyledButton
                   onClick={() => setActiveSection("cases")}
@@ -448,13 +466,15 @@ function AdminHubPageInner() {
           <div className={classes.main}>
             <div className="mb-4">
               <Title order={4} className="font-heading font-semibold text-text-app">
-                {activeSection === "stats" ? "Thống kê" : activeSection === "payments" ? "Giao dịch" : activeSection === "cases" ? "Hồ sơ đề tài" : activeSection === "documents" ? "Quản lý tài liệu" : activeSection === "users" ? "Người dùng" : activeSection === "workers" ? "Tiến trình AI" : activeSection === "news" ? "Tin tức" : "Cài đặt gói"}
+                {activeSection === "stats" ? "Thống kê" : activeSection === "payments" ? "Giao dịch" : activeSection === "orders" ? "Đơn hàng" : activeSection === "cases" ? "Hồ sơ đề tài" : activeSection === "documents" ? "Quản lý tài liệu" : activeSection === "users" ? "Người dùng" : activeSection === "workers" ? "Tiến trình AI" : activeSection === "news" ? "Tin tức" : "Cài đặt gói"}
               </Title>
               <Text size="xs" className="text-text-muted font-body mt-0.5">
                 {activeSection === "stats"
                   ? "Tổng quan dữ liệu vận hành."
                   : activeSection === "payments"
                   ? "Duyệt minh chứng chuyển khoản."
+                  : activeSection === "orders"
+                  ? "Đơn hàng & đối soát nguồn tiền."
                   : activeSection === "cases"
                   ? "Phân loại ý tưởng & phân công."
                   : activeSection === "documents"
@@ -503,6 +523,12 @@ function AdminHubPageInner() {
                   data-active={paymentFilter === "history" || undefined}
                 >
                   <span>Lịch sử giao dịch</span>
+                </UnstyledButton>
+              </div>
+            ) : activeSection === "orders" ? (
+              <div className="flex flex-col gap-1">
+                <UnstyledButton className={classes.link} data-active={true}>
+                  <span>Tất cả đơn hàng</span>
                 </UnstyledButton>
               </div>
             ) : activeSection === "cases" ? (
@@ -724,6 +750,10 @@ function AdminHubPageInner() {
                   onApprove={handleApproveClick}
                   onReject={handleRejectClick}
                 />
+              </div>
+            ) : activeSection === "orders" ? (
+              <div>
+                <AdminOrdersTab />
               </div>
             ) : activeSection === "cases" ? (
               <div>
