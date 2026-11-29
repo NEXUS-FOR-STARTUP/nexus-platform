@@ -100,14 +100,11 @@ export default function AdminOrdersTab({ orderId = null }: { orderId?: string | 
           },
         ].map((kpi) => (
           <div key={kpi.label} className="p-3 rounded-lg border border-border-app bg-surface-app">
-            <p className="text-text-muted text-[11px] uppercase tracking-wide">{kpi.label}</p>
+            <p className="text-text-muted text-xs">{kpi.label}</p>
             <p className={`font-heading text-lg font-bold ${kpi.tone ?? "text-text-app"}`}>{kpi.value}</p>
           </div>
         ))}
       </div>
-      <p className="text-text-muted text-[11px]">
-        “Đã nhận” chỉ tính tiền vào ngân hàng qua SePay. “Khách còn nợ” là phần mua trả sau chưa thanh toán.
-      </p>
 
       <Group gap="sm" style={{ width: "100%" }}>
         <TextInput

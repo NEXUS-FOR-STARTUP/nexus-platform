@@ -86,7 +86,7 @@
 }
 
 .qMeta {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--lp-muted);
 }
 
@@ -113,7 +113,7 @@
 
 .verdict b {
   display: block;
-  font-size: 12px;
+  font-size: 14px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   margin-bottom: 4px;
@@ -140,7 +140,7 @@
 
 .qNext small {
   color: var(--lp-muted);
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .qNext p {

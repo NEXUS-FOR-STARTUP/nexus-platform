@@ -145,7 +145,7 @@ export default function TabDiscussionChat({ caseId }: TabDiscussionChatProps) {
       >
         <div className="flex items-center gap-2">
           <MessageCircle className="w-4 h-4 text-brand" />
-          <span className="text-[13px] font-semibold text-text-app tracking-wide">Trao đổi</span>
+          <span className="text-xs font-semibold text-text-app tracking-wide">Trao đổi</span>
         </div>
 
         <Tooltip label="Tải tin nhắn mới" position="left" withArrow>
@@ -182,7 +182,7 @@ export default function TabDiscussionChat({ caseId }: TabDiscussionChatProps) {
             </div>
             <div className="text-center">
               <p className="text-[14px] font-semibold text-text-app mb-0.5">Chưa có trao đổi nào</p>
-              <p className="text-[13px] text-text-muted max-w-[280px] leading-relaxed">
+              <p className="text-xs text-text-muted max-w-[280px] leading-relaxed">
                 Đây là nơi nhóm và Supporter phối hợp trong suốt quá trình phản biện.
               </p>
             </div>
@@ -212,7 +212,7 @@ export default function TabDiscussionChat({ caseId }: TabDiscussionChatProps) {
                     <div className="flex items-center justify-center gap-3 pt-3.5 pb-2 select-none">
                       <div className="flex-1 max-w-[120px] sm:max-w-[180px] h-px opacity-60" style={{ background: "var(--color-border)" }} />
                       <span
-                        className="text-[11px] font-medium px-2.5 py-0.5 rounded-md shrink-0 shadow-2xs"
+                        className="text-xs font-medium px-2.5 py-0.5 rounded-md shrink-0 shadow-2xs"
                         style={{
                           background: "var(--color-surface-muted)",
                           color: "var(--color-text-subtle)",
@@ -243,7 +243,7 @@ export default function TabDiscussionChat({ caseId }: TabDiscussionChatProps) {
                             {!isMe && (
                               showHeader ? (
                                 <div
-                                  className="w-7 h-7 rounded-full flex items-center justify-center text-white text-[10px] font-semibold shrink-0 select-none shadow-xs mt-0.5"
+                                  className="w-7 h-7 rounded-full flex items-center justify-center text-white text-xs font-semibold shrink-0 select-none shadow-xs mt-0.5"
                                   style={{ background: `hsl(${hue} 60% 45%)` }}
                                 >
                                   {initials}
@@ -258,11 +258,11 @@ export default function TabDiscussionChat({ caseId }: TabDiscussionChatProps) {
                               {/* Sender + badge (only for first message in group) */}
                               {showHeader && (
                                 <div className="flex items-center gap-1.5 mb-0.5 px-0.5">
-                                  <span className="text-[12px] font-semibold text-text-app">
+                                  <span className="text-xs font-semibold text-text-app">
                                     {senderName}
                                   </span>
                                   <span
-                                    className={`text-[9px] font-medium px-1.5 py-0.5 rounded ${badge.cls}`}
+                                    className={`text-xs font-medium px-1.5 py-0.5 rounded ${badge.cls}`}
                                   >
                                     {badge.label}
                                   </span>
@@ -271,7 +271,7 @@ export default function TabDiscussionChat({ caseId }: TabDiscussionChatProps) {
 
                               {/* Bubble */}
                               <div
-                                className={`relative px-2.5 py-1.5 text-[13px] leading-snug break-words w-fit ${
+                                className={`relative px-2.5 py-1.5 text-xs leading-snug break-words w-fit ${
                                   isMe
                                     ? "rounded-lg rounded-tr-xs text-white"
                                     : "rounded-lg rounded-tl-xs text-text-app"
@@ -297,7 +297,7 @@ export default function TabDiscussionChat({ caseId }: TabDiscussionChatProps) {
                                       {msg.content}
                                     </span>
                                     <span
-                                      className={`text-[9px] shrink-0 select-none tabular-nums ${
+                                      className={`text-xs shrink-0 select-none tabular-nums ${
                                         isMe ? "text-white/75" : "text-text-subtle"
                                       }`}
                                     >
@@ -310,7 +310,7 @@ export default function TabDiscussionChat({ caseId }: TabDiscussionChatProps) {
                                       {msg.content}
                                     </p>
                                     <span
-                                      className={`text-[9px] mt-0.5 select-none leading-none self-end tabular-nums ${
+                                      className={`text-xs mt-0.5 select-none leading-none self-end tabular-nums ${
                                         isMe ? "text-white/75" : "text-text-subtle"
                                       }`}
                                     >
@@ -335,7 +335,7 @@ export default function TabDiscussionChat({ caseId }: TabDiscussionChatProps) {
       {/* ── Error bar ── */}
       {error && (
         <div
-          className="px-4 py-2 flex items-center gap-2 text-[13px] shrink-0"
+          className="px-4 py-2 flex items-center gap-2 text-xs shrink-0"
           style={{ background: "var(--color-danger-soft)", color: "var(--color-danger)" }}
         >
           <AlertCircle className="w-3.5 h-3.5 shrink-0" />
@@ -414,13 +414,13 @@ export default function TabDiscussionChat({ caseId }: TabDiscussionChatProps) {
 
         {isChatClosed && (
           <Alert color="red" variant="light" radius="md" className="mt-2">
-            <span className="text-[13px]">Chat hiện không khả dụng. Vui lòng liên hệ qua email hoặc điện thoại.</span>
+            <span className="text-xs">Chat hiện không khả dụng. Vui lòng liên hệ qua email hoặc điện thoại.</span>
           </Alert>
         )}
 
         {isChatLocked && (
           <Alert color="yellow" variant="light" radius="md" className="mt-2">
-            <span className="text-[13px]">
+            <span className="text-xs">
               Hết lượt kiểm tra và đã qua thời gian ân hạn 24h. Vui lòng mua thêm lượt để tiếp tục trao đổi.
             </span>
           </Alert>

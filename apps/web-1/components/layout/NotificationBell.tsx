@@ -88,7 +88,7 @@ export default function NotificationBell() {
                         {n.body}
                       </Text>
                     )}
-                    <Text className="font-body text-[11px] text-text-muted/70 mt-1">
+                    <Text className="font-body text-xs text-text-muted/70 mt-1">
                       {dayjs(n.created_at).fromNow()}
                     </Text>
                   </div>
@@ -102,7 +102,7 @@ export default function NotificationBell() {
             type="button"
             onClick={() => markAllRead.mutate()}
             disabled={unreadCount === 0}
-            className="text-[11px] font-body text-brand hover:text-brand-hover underline underline-offset-2 disabled:opacity-40 disabled:no-underline disabled:cursor-not-allowed cursor-pointer transition-colors"
+            className="text-xs font-body text-brand hover:text-brand-hover underline underline-offset-2 disabled:opacity-40 disabled:no-underline disabled:cursor-not-allowed cursor-pointer transition-colors"
           >
             Đánh dấu tất cả đã đọc
           </button>

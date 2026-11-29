@@ -31,7 +31,7 @@ function renderMarks(text: string, marks?: TipTapMark[]): React.ReactNode {
       element = <u className="underline underline-offset-2">{element}</u>;
     } else if (mark.type === 'code') {
       element = (
-        <code className="px-1.5 py-0.5 mx-0.5 rounded bg-surface-soft text-brand font-mono text-[0.85em] border border-border-app">
+        <code className="px-1.5 py-0.5 mx-0.5 rounded bg-surface-soft text-brand font-mono text-sm border border-border-app">
           {element}
         </code>
       );

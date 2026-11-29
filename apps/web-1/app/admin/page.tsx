@@ -304,7 +304,7 @@ function AdminHubPageInner() {
     if (activeSection === "orders") {
       return {
         title: "Quản lý đơn hàng",
-        description: "Theo dõi đơn, lượt đã cộng và nguồn tiền.",
+        description: "",
         icon: Receipt,
       };
     }
@@ -491,25 +491,25 @@ function AdminHubPageInner() {
               <Title order={4} className="font-heading font-semibold text-text-app">
                 {activeSection === "stats" ? "Thống kê" : activeSection === "payments" ? "Giao dịch" : activeSection === "orders" ? "Đơn hàng" : activeSection === "cases" ? "Hồ sơ đề tài" : activeSection === "documents" ? "Quản lý tài liệu" : activeSection === "users" ? "Người dùng" : activeSection === "workers" ? "Tiến trình AI" : activeSection === "news" ? "Tin tức" : "Cài đặt gói"}
               </Title>
-              <Text size="xs" className="text-text-muted font-body mt-0.5">
-                {activeSection === "stats"
-                  ? "Tổng quan dữ liệu vận hành."
-                  : activeSection === "payments"
-                  ? "Duyệt minh chứng chuyển khoản."
-                  : activeSection === "orders"
-                  ? "Đơn hàng & nguồn tiền."
-                  : activeSection === "cases"
-                  ? "Phân loại ý tưởng & phân công."
-                  : activeSection === "documents"
-                  ? "Danh mục tài liệu trên hệ thống."
-                  : activeSection === "users"
-                  ? "Quản lý tài khoản & phân quyền."
-                  : activeSection === "workers"
-                  ? "Giám sát máy ảo OMP & hàng đợi."
-                  : activeSection === "news"
-                  ? "Quản lý bài viết & video chia sẻ."
-                  : "Cài đặt đơn giá gói dịch vụ."}
-              </Text>
+              {activeSection !== "orders" ? (
+                <Text size="xs" className="text-text-muted font-body mt-0.5">
+                  {activeSection === "stats"
+                    ? "Tổng quan dữ liệu vận hành."
+                    : activeSection === "payments"
+                    ? "Duyệt minh chứng chuyển khoản."
+                    : activeSection === "cases"
+                    ? "Phân loại ý tưởng & phân công."
+                    : activeSection === "documents"
+                    ? "Danh mục tài liệu trên hệ thống."
+                    : activeSection === "users"
+                    ? "Quản lý tài khoản & phân quyền."
+                    : activeSection === "workers"
+                    ? "Giám sát máy ảo OMP & hàng đợi."
+                    : activeSection === "news"
+                    ? "Quản lý bài viết & video chia sẻ."
+                    : "Cài đặt đơn giá gói dịch vụ."}
+                </Text>
+              ) : null}
             </div>
 
             <Divider className="border-border-app mb-4" />
@@ -730,7 +730,9 @@ function AdminHubPageInner() {
             </div>
             <div>
               <h1 className="font-heading text-xl sm:text-2xl font-bold text-text-app">{currentHeader.title}</h1>
-              <p className="text-text-muted text-xs mt-0.5">{currentHeader.description}</p>
+              {currentHeader.description ? (
+                <p className="text-text-muted text-xs mt-0.5">{currentHeader.description}</p>
+              ) : null}
             </div>
           </div>
           {activeSection === "stats" && <AdminExportMenu />}

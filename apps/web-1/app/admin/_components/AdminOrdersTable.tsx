@@ -13,7 +13,7 @@ function FundingCell({ item }: { item: AdminOrderListItem }) {
     <div className="flex flex-col gap-1">
       {item.funding_parts.length === 0 ? <span className="text-text-muted">—</span> : null}
       {item.funding_parts.map((part) => (
-        <span key={`${part.method}-${part.label}`} className="text-[11px] leading-tight">
+        <span key={`${part.method}-${part.label}`} className="text-xs leading-tight">
           {part.label} · {formatVndAmount(part.amount)}
         </span>
       ))}
@@ -73,7 +73,7 @@ export default function AdminOrdersTable({
                 >
                   <Table.Td>
                     <div className="flex items-center gap-1">
-                      <span className="font-mono text-[11px]">{item.id.slice(0, 8)}</span>
+                      <span className="font-mono text-xs">{item.id.slice(0, 8)}</span>
                       <CopyButton value={item.id} timeout={1500}>
                         {({ copied, copy }) => (
                           <Tooltip label={copied ? "Đã copy mã đầy đủ" : "Copy mã đơn đầy đủ"}>
@@ -96,7 +96,7 @@ export default function AdminOrdersTable({
                   <Table.Td>
                     <div className="flex flex-col">
                       <span className="font-semibold">{item.user?.name ?? "Không rõ"}</span>
-                      <span className="text-text-muted text-[11px]">{item.user?.email ?? "—"}</span>
+                      <span className="text-text-muted text-xs">{item.user?.email ?? "—"}</span>
                     </div>
                   </Table.Td>
                   <Table.Td>
@@ -109,7 +109,7 @@ export default function AdminOrdersTable({
                             key={code}
                             href={`/admin?tab=cases&caseSearch=${encodeURIComponent(code)}`}
                             onClick={(event) => event.stopPropagation()}
-                            className="text-[11px] text-brand hover:underline"
+                            className="text-xs text-brand hover:underline"
                           >
                             {code}
                           </Link>
@@ -121,7 +121,7 @@ export default function AdminOrdersTable({
                     <div className="flex flex-col">
                       <span className="font-semibold">{formatPrice(item.total_amount)}</span>
                       {item.discount_code && (
-                        <span className="text-text-muted text-[11px]">Mã giảm giá: {item.discount_code}</span>
+                        <span className="text-text-muted text-xs">Mã giảm giá: {item.discount_code}</span>
                       )}
                     </div>
                   </Table.Td>
@@ -132,7 +132,7 @@ export default function AdminOrdersTable({
                         {kindLabel}
                       </Badge>
                       {statusLabel !== kindLabel ? (
-                        <span className="text-[10px] text-text-muted">{statusLabel}</span>
+                        <span className="text-xs text-text-muted">{statusLabel}</span>
                       ) : null}
                     </div>
                   </Table.Td>

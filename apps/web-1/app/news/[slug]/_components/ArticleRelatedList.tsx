@@ -104,7 +104,7 @@ export function ArticleRelatedList({ articles, formatDate }: ArticleRelatedListP
                     color="blue"
                     radius="xl"
                     size={20}
-                    className="font-bold shrink-0 text-[10px]"
+                    className="font-bold shrink-0 text-xs"
                   >
                     {authorInitials}
                   </Avatar>

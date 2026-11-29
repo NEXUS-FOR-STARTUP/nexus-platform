@@ -66,13 +66,13 @@ export default function RoundCard({ round, caseId, projectName: caseProjectName,
         className="w-full flex items-center justify-between gap-2.5 sm:gap-3 px-3.5 sm:px-5 py-3 sm:py-3.5 text-left hover:bg-surface-soft/50 transition-colors cursor-pointer select-none"
       >
         <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-wrap">
-          <Badge variant="light" color={typeColor} size="md" radius="sm" className="h-5 sm:h-6 text-[10px] sm:text-xs">
+          <Badge variant="light" color={typeColor} size="md" radius="sm" className="h-5 sm:h-6 text-xs">
             {typeLabel}
           </Badge>
           <span className="text-sm sm:text-base font-bold text-text-app tracking-tight">
             Phiên bản {displayVersion}
           </span>
-          <span className="text-[11px] sm:text-xs text-text-muted">
+          <span className="text-xs text-text-muted">
             {formatDateShort(round.submitted_at)}
           </span>
         </div>

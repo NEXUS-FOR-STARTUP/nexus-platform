@@ -95,7 +95,7 @@ function WalletReference({
       </Link>
     );
   }
-  return <span className="font-mono text-[11px]">{row.reference_label}</span>;
+  return <span className="font-mono text-xs">{row.reference_label}</span>;
 }
 
 export default function AdminOrderDetailSections({ detail }: { detail: AdminOrderDetail }) {
@@ -145,9 +145,6 @@ export default function AdminOrderDetailSections({ detail }: { detail: AdminOrde
       <Accordion.Item value="funding">
         <Accordion.Control>Đơn này đã trả bằng gì</Accordion.Control>
         <Accordion.Panel>
-          <Text size="xs" c="dimmed" mb="xs">
-            Các khoản tiền đã dùng để trả đơn này. “Mua trả sau” nghĩa là khách nhận hàng trước và còn nợ lại.
-          </Text>
           {detail.funding_lines.length === 0 ? (
             <Text size="xs" c="dimmed">
               Không có khoản nào được ghi nhận (đơn miễn phí hoặc sổ ví lệch).
@@ -204,9 +201,6 @@ export default function AdminOrderDetailSections({ detail }: { detail: AdminOrde
               ))}
             </Table.Tbody>
           </Table>
-          <Text size="xs" c="dimmed" mt="xs">
-            Đây là số lượt được cộng vào hồ sơ từ đơn này.
-          </Text>
         </Accordion.Panel>
       </Accordion.Item>
 
@@ -221,15 +215,10 @@ export default function AdminOrderDetailSections({ detail }: { detail: AdminOrde
                   ? `Đơn này và 2 dòng trước/sau · ${detail.wallet_ledger_total} dòng trong ví`
                   : "Không có dòng của đơn"}
             </Text>
-            <Button size="xs" variant="subtle" onClick={() => setShowAllLedger((value) => !value)}>
+            <Button size="sm" variant="subtle" onClick={() => setShowAllLedger((value) => !value)}>
               {showAllLedger ? "Chỉ đơn này ±2 dòng" : `Xem toàn bộ ví (${detail.wallet_ledger_total})`}
             </Button>
           </Group>
-          {hasOrderRow ? (
-            <Text size="xs" c="dimmed" mb="xs">
-              Dòng tô màu là lần trừ tiền của đơn này. Các dòng lân cận giúp kiểm tra số dư trước và sau.
-            </Text>
-          ) : null}
           {!hasOrderRow && detail.total_amount > 0 ? (
             <Alert color="orange" variant="light" mb="xs">
               Không tìm thấy dòng trừ ví của đơn trong sổ ví. Đơn có thể chưa bị trừ ví hoặc sổ ví thiếu dòng.
@@ -255,7 +244,7 @@ export default function AdminOrderDetailSections({ detail }: { detail: AdminOrde
               <Table.Tbody>
                 {visibleLedger.map((row) => (
                   <Table.Tr key={row.id} className={row.is_order_withdrawal ? "bg-brand-soft/60" : undefined}>
-                    <Table.Td className="text-[11px] whitespace-nowrap">{formatDateTime(row.created_at)}</Table.Td>
+                    <Table.Td className="text-xs whitespace-nowrap">{formatDateTime(row.created_at)}</Table.Td>
                     <Table.Td>
                       <div className="flex flex-wrap items-center gap-1">
                         <span className="text-xs">{row.type_label}</span>
@@ -272,7 +261,7 @@ export default function AdminOrderDetailSections({ detail }: { detail: AdminOrde
                     <Table.Td className={row.amount < 0 ? "text-right text-danger" : "text-right text-success"}>
                       {formatVndAmount(row.amount, { signed: true })}
                     </Table.Td>
-                    <Table.Td className="text-right text-[11px]">
+                    <Table.Td className="text-right text-xs">
                       {formatVndAmount(row.balance_before)} → {formatVndAmount(row.balance_after)}
                     </Table.Td>
                   </Table.Tr>

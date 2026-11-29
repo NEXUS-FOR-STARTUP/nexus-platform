@@ -53,7 +53,7 @@ export default function DocumentWorkspaceHeader({
         >
           <span>Tài liệu bài nộp</span>
           <span
-            className={`text-[11px] font-semibold px-1.5 py-0.2 rounded-full leading-tight ${
+            className={`text-xs font-semibold px-1.5 py-0.2 rounded-full leading-tight ${
               activeTab === "documents"
                 ? "bg-white/20 text-white"
                 : "bg-surface-soft text-text-muted"
@@ -78,7 +78,7 @@ export default function DocumentWorkspaceHeader({
         >
             <span>Báo cáo phản biện</span>
             <span
-              className={`text-[11px] font-semibold px-1.5 py-0.2 rounded-full leading-tight ${
+              className={`text-xs font-semibold px-1.5 py-0.2 rounded-full leading-tight ${
                 activeTab === "assessment-reports"
                   ? "bg-white/20 text-white"
                   : "bg-surface-soft text-text-muted"
@@ -104,7 +104,7 @@ export default function DocumentWorkspaceHeader({
         >
           <span>Đánh giá bên ngoài</span>
           <span
-            className={`text-[11px] font-semibold px-1.5 py-0.2 rounded-full leading-tight ${
+            className={`text-xs font-semibold px-1.5 py-0.2 rounded-full leading-tight ${
               activeTab === "external-feedback"
                 ? "bg-white/20 text-white"
                 : "bg-surface-soft text-text-muted"

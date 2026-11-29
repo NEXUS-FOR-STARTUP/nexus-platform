@@ -24,7 +24,7 @@ export default function DocumentTableRow({ row, activeTab, onDelete, isDeleting 
   return (
     <Table.Tr className="transition-colors hover:bg-surface-soft/60">
       <Table.Td className="py-2 w-[52px]">
-        <Text className="font-mono text-[13px] text-text-muted whitespace-nowrap">
+        <Text className="font-mono text-xs text-text-muted whitespace-nowrap">
           {row.versionLabel}
         </Text>
       </Table.Td>
@@ -68,7 +68,7 @@ export default function DocumentTableRow({ row, activeTab, onDelete, isDeleting 
       </Table.Td>
 
       <Table.Td className="py-2 w-[122px]">
-        <Text className="text-[13px] text-text-muted whitespace-nowrap tabular-nums">
+        <Text className="text-xs text-text-muted whitespace-nowrap tabular-nums">
           {date}
           {time ? ` · ${time}` : ""}
         </Text>

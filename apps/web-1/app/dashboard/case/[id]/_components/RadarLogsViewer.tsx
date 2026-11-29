@@ -22,7 +22,7 @@ export default function RadarLogsViewer({ logs }: RadarLogsViewerProps) {
         <div className="flex items-center gap-2">
           <Terminal className="w-4 h-4 text-brand" />
           <span className="font-semibold text-text-app">Nhật ký hoạt động</span>
-          <span className="px-2 py-0.5 rounded-full text-[11px] font-mono bg-surface-muted text-text-subtle border border-border-app">
+          <span className="px-2 py-0.5 rounded-full text-xs font-mono bg-surface-muted text-text-subtle border border-border-app">
             {logs.length} sự kiện
           </span>
         </div>
@@ -47,13 +47,13 @@ export default function RadarLogsViewer({ logs }: RadarLogsViewerProps) {
           {logs.map((log, idx) => (
             <div key={idx} className="flex items-start gap-2.5">
               <span
-                className="shrink-0 select-none text-[11px] font-mono text-text-subtle"
+                className="shrink-0 select-none text-xs font-mono text-text-subtle"
               >
                 {log.timestamp
                   ? new Date(log.timestamp).toLocaleTimeString("vi-VN")
                   : "--:--:--"}
               </span>
-              <span className="break-words flex-grow text-[11px] text-text-app">
+              <span className="break-words flex-grow text-xs text-text-app">
                 {log.message}
               </span>
             </div>

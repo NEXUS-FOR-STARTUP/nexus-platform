@@ -178,7 +178,7 @@ export default function IntakeProgressStepper({
                     </span>
                     <span className="truncate">{s.label}</span>
                   </div>
-                  <span className="text-[11px] shrink-0 opacity-80">
+                  <span className="text-xs shrink-0 opacity-80">
                     {isActive ? "Đang làm" : isCompleted ? "Xong" : isSelectable ? "Chọn" : "Khóa"}
                   </span>
                 </button>

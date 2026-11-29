@@ -117,7 +117,7 @@
 .currentBadge {
   display: inline-flex;
   align-items: center;
-  font-size: 0.75rem;
+  font-size: var(--ui-text-note, 0.875rem);
   font-weight: 500;
   padding: 2px 8px;
   border-radius: 999px;
