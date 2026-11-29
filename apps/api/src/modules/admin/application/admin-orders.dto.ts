@@ -14,7 +14,7 @@ export interface AdminOrderFundingPart {
 
 export interface AdminOrderListItem {
   id: string;
-  user: { id: string; name: string; email: string; display_username: string | null } | null;
+  user: { id: string; name: string; email: string; display_username: string | null; is_dev: boolean } | null;
   total_amount: number;
   list_price: number | null;
   discount_code: string | null;

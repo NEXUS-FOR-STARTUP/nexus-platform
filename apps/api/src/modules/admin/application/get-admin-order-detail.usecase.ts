@@ -126,6 +126,7 @@ export async function getAdminOrderDetailUseCase(id: string): Promise<AdminOrder
           name: order.user.name,
           email: order.user.email,
           display_username: order.user.display_username,
+          is_dev: order.user.is_dev,
         }
       : null,
     total_amount: order.total_amount,

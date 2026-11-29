@@ -7,7 +7,7 @@ const orderListSelect = {
   status: true,
   metadata_json: true,
   created_at: true,
-  user: { select: { id: true, name: true, email: true, display_username: true } },
+  user: { select: { id: true, name: true, email: true, display_username: true, is_dev: true } },
   items: {
     select: {
       id: true,
@@ -46,9 +46,12 @@ export async function findAdminOrders(filter: {
   status?: string;
   from?: Date;
   to?: Date;
+  includeDev?: boolean;
 }): Promise<AdminOrderRecord[]> {
   return prisma.order.findMany({
     where: {
+      // Dev accounts are test data; exclude them from business counts by default.
+      ...(filter.includeDev ? {} : { user: { is_dev: false } }),
       ...(filter.status ? { status: filter.status } : {}),
       ...(filter.from || filter.to
         ? {

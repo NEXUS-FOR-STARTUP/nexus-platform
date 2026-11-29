@@ -33,6 +33,11 @@ const DEPOSIT_METHOD_OPTIONS = [
   { value: "none", label: "Không qua ví" },
 ];
 
+const ACCOUNT_SCOPE_OPTIONS = [
+  { value: "official", label: "Tài khoản chính thức" },
+  { value: "dev", label: "Gồm tài khoản dev" },
+];
+
 function filterValue(raw: string | null, allowed: readonly string[]) {
   return raw && allowed.includes(raw) ? raw : "all";
 }
@@ -50,6 +55,9 @@ export default function AdminOrdersTab({ orderId = null }: { orderId?: string | 
   const [depositMethod, setDepositMethod] = useState(() =>
     filterValue(searchParams.get("deposit_method"), DEPOSIT_METHOD_OPTIONS.map((option) => option.value)),
   );
+  const [audience, setAudience] = useState(() =>
+    searchParams.get("include_dev") === "1" ? "dev" : "official",
+  );
   const [page, setPage] = useState(() => {
     const rawPage = Number(searchParams.get("page"));
     return Number.isInteger(rawPage) && rawPage > 0 ? rawPage : 1;
@@ -61,6 +69,7 @@ export default function AdminOrdersTab({ orderId = null }: { orderId?: string | 
     if (status !== "all") params.set("status", status);
     if (paymentKind !== "all") params.set("payment_kind", paymentKind);
     if (depositMethod !== "all") params.set("deposit_method", depositMethod);
+    if (audience === "dev") params.set("include_dev", "1");
     if (page > 1) params.set("page", String(page));
     const query = params.toString();
     if (nextOrderId) router.push(`/admin/orders/${nextOrderId}${query ? `?${query}` : ""}`, { scroll: false });
@@ -73,9 +82,10 @@ export default function AdminOrdersTab({ orderId = null }: { orderId?: string | 
       status,
       payment_kind: paymentKind,
       deposit_method: depositMethod,
+      include_dev: audience === "dev" ? true : undefined,
       page,
     }),
-    [debouncedSearch, status, paymentKind, depositMethod, page],
+    [debouncedSearch, status, paymentKind, depositMethod, audience, page],
   );
 
   const { data, isLoading, isFetching, error, refetch } = useAdminOrders(filters);
@@ -122,6 +132,7 @@ export default function AdminOrdersTab({ orderId = null }: { orderId?: string | 
           { key: "status", data: STATUS_OPTIONS, value: status, setValue: setStatus, width: 165 },
           { key: "payment-kind", data: PAYMENT_KIND_OPTIONS, value: paymentKind, setValue: setPaymentKind, width: 150 },
           { key: "deposit-method", data: DEPOSIT_METHOD_OPTIONS, value: depositMethod, setValue: setDepositMethod, width: 185 },
+          { key: "audience", data: ACCOUNT_SCOPE_OPTIONS, value: audience, setValue: setAudience, width: 190 },
         ].map((select) => (
           <Select
             key={select.key}

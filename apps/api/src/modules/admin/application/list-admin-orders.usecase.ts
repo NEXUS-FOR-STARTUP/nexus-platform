@@ -35,6 +35,7 @@ export interface ListAdminOrdersQuery {
   direction?: string;
   limit?: string;
   offset?: string;
+  include_dev?: string;
 }
 
 function parseDate(value: string | undefined, field: string): Date | undefined {
@@ -52,6 +53,7 @@ export async function listAdminOrdersUseCase(query: ListAdminOrdersQuery = {}): 
   const status = query.status && query.status !== "all" ? query.status : undefined;
   const paymentKind = query.payment_kind && query.payment_kind !== "all" ? query.payment_kind : undefined;
   const depositMethod = query.deposit_method && query.deposit_method !== "all" ? query.deposit_method : undefined;
+  const includeDev = query.include_dev === "true" || query.include_dev === "1";
   const sort = query.sort && SORTS.includes(query.sort) ? query.sort : "created_at";
   const direction = query.direction === "asc" ? "asc" : "desc";
 
@@ -69,7 +71,7 @@ export async function listAdminOrdersUseCase(query: ListAdminOrdersQuery = {}): 
     throw new AppError(400, "INVALID_QUERY", "Khoảng ngày không hợp lệ");
   }
 
-  const orders = await findAdminOrders({ status, from, to });
+  const orders = await findAdminOrders({ status, from, to, includeDev });
   const orderIds = orders.map((order) => order.id);
   const withdrawals = await findOrderWithdrawals(orderIds);
   const walletIds = [...new Set(withdrawals.map((row) => row.wallet_id))];
@@ -115,6 +117,7 @@ export async function listAdminOrdersUseCase(query: ListAdminOrdersQuery = {}): 
             name: order.user.name,
             email: order.user.email,
             display_username: order.user.display_username,
+            is_dev: order.user.is_dev,
           }
         : null,
       total_amount: order.total_amount,

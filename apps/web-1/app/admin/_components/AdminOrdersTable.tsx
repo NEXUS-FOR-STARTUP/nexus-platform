@@ -95,7 +95,14 @@ export default function AdminOrdersTable({
                   </Table.Td>
                   <Table.Td>
                     <div className="flex flex-col">
-                      <span className="font-semibold">{item.user?.name ?? "Không rõ"}</span>
+                      <div className="flex items-center gap-1.5">
+                        <span className="font-semibold">{item.user?.name ?? "Không rõ"}</span>
+                        {item.user?.is_dev ? (
+                          <Badge color="orange" variant="light" size="xs">
+                            DEV
+                          </Badge>
+                        ) : null}
+                      </div>
                       <span className="text-text-muted text-xs">{item.user?.email ?? "—"}</span>
                     </div>
                   </Table.Td>
