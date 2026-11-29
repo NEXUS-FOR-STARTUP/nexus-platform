@@ -25,6 +25,16 @@ function normalizePeriod(raw?: string): string {
   return "30d";
 }
 
+export async function invalidateAdminStatsCache(): Promise<void> {
+  if (process.env.NODE_ENV === "test") return;
+  const keys = Array.from(VALID_PERIODS, (period) => `${CACHE_KEY_PREFIX}${period}`);
+  try {
+    await withTimeout(redisPublisher.del(...keys));
+  } catch (err) {
+    logger.warn({ err }, "Failed to invalidate admin stats cache");
+  }
+}
+
 interface Bucket {
   label: string;
   startDate: Date;
@@ -244,7 +254,7 @@ async function computeAdminStats(period: string): Promise<AdminStatsResponse> {
     // 4. Total revenue from paid orders
     prisma.order.aggregate({
       // Sponsored (pay-later) orders move no real money; cash arrives via receivable_payments.
-      where: { status: "paid", receivable: { is: null } },
+      where: { status: "paid", receivable: { is: null }, user: { is_dev: false } },
       _sum: { total_amount: true },
     }),
 
@@ -280,6 +290,9 @@ async function computeAdminStats(period: string): Promise<AdminStatsResponse> {
        AND o.created_at >= b.start_date
        AND o.created_at <= b.end_date
        AND NOT EXISTS (SELECT 1 FROM receivables r WHERE r.order_id = o.id)
+       AND NOT EXISTS (
+         SELECT 1 FROM users u WHERE u.id = o.user_id AND u.is_dev = TRUE
+       )
       GROUP BY b.label, b.ord
       ORDER BY b.ord
     `,

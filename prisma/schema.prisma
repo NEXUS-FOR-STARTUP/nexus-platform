@@ -21,6 +21,7 @@ model User {
   updated_at                    DateTime    @updatedAt
   two_factor_enabled            Boolean?    @default(false)
   role                          String      @default("user")
+  is_dev                        Boolean     @default(false)
   banned                        Boolean     @default(false)
   ban_reason                    String?
   ban_expires                   DateTime?

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
-import { MagnifyingGlass as Search, Prohibit as Ban, CheckCircle, UserPlus, Users, DotsThreeVertical as MoreVertical, X, ArrowsClockwise as RefreshCw, ShieldCheck } from "@phosphor-icons/react";
+import { MagnifyingGlass as Search, Prohibit as Ban, CheckCircle, UserPlus, Users, DotsThreeVertical as MoreVertical, X, ArrowsClockwise as RefreshCw, ShieldCheck, Code } from "@phosphor-icons/react";
 import { Table, Pagination, Badge, TextInput, Select, Group, Button, ActionIcon, Tooltip, Menu, Skeleton, Loader } from "@mantine/core";
 import { useDebouncedValue } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
@@ -29,6 +29,15 @@ function formatDate(dateStr: string | null | undefined): string {
     month: "2-digit",
     year: "numeric",
   });
+}
+
+function getResponseMessage(error: unknown): string | undefined {
+  if (!error || typeof error !== "object" || !("response" in error)) return undefined;
+  const response = error.response;
+  if (!response || typeof response !== "object" || !("data" in response)) return undefined;
+  const data = response.data;
+  if (!data || typeof data !== "object" || !("message" in data)) return undefined;
+  return typeof data.message === "string" ? data.message : undefined;
 }
 
 const roleThemeMap: Record<string, string> = {
@@ -110,6 +119,8 @@ export default function AdminUsersTable() {
     isUnbanning,
     assignRole,
     isAssigningRole,
+    setUserDevFlag,
+    isSettingUserDevFlag,
   } = useAdminUsers(params);
 
   const totalPages = Math.max(1, Math.ceil(total / itemsPerPage));
@@ -192,6 +203,25 @@ export default function AdminUsersTable() {
         color: "red",
       });
       throw e;
+    }
+  };
+
+  const handleSetUserDevFlag = async (userId: string, userName: string, isDev: boolean) => {
+    try {
+      await setUserDevFlag({ userId, isDev });
+      notifications.show({
+        title: isDev ? "Đã đánh dấu tài khoản dev" : "Đã bỏ đánh dấu tài khoản dev",
+        message: isDev
+          ? `${userName} sẽ không được tính vào doanh thu chính thức.`
+          : `${userName} sẽ được tính vào doanh thu chính thức trở lại.`,
+        color: "green",
+      });
+    } catch (e: unknown) {
+      notifications.show({
+        title: "Lỗi",
+        message: getResponseMessage(e) || "Không thể cập nhật trạng thái tài khoản dev.",
+        color: "red",
+      });
     }
   };
 
@@ -317,9 +347,16 @@ export default function AdminUsersTable() {
                     <Table.Td className="font-heading font-semibold">{user.name}</Table.Td>
                     <Table.Td className="text-text-subtle">{user.email}</Table.Td>
                     <Table.Td>
-                      <Badge color={roleThemeMap[user.role] || "gray"} variant="light" size="sm">
-                        {roleLabelMap[user.role] || user.role}
-                      </Badge>
+                      <Group gap={4} wrap="nowrap">
+                        <Badge color={roleThemeMap[user.role] || "gray"} variant="light" size="sm">
+                          {roleLabelMap[user.role] || user.role}
+                        </Badge>
+                        {user.is_dev && (
+                          <Badge color="orange" variant="light" size="sm">
+                            Dev
+                          </Badge>
+                        )}
+                      </Group>
                     </Table.Td>
                     <Table.Td>
                       {user.banned ? (
@@ -344,6 +381,15 @@ export default function AdminUsersTable() {
                         </Menu.Target>
 
                         <Menu.Dropdown className="bg-surface-app border border-border-app p-1 rounded-lg">
+                          <Menu.Item
+                            leftSection={<Code className="w-3.5 h-3.5 text-warning" />}
+                            onClick={() => handleSetUserDevFlag(user.id, user.name, !user.is_dev)}
+                            disabled={isSettingUserDevFlag}
+                            className="text-text-app hover:bg-surface-soft cursor-pointer text-xs font-semibold"
+                          >
+                            {user.is_dev ? "Bỏ đánh dấu tài khoản dev" : "Đánh dấu tài khoản dev"}
+                          </Menu.Item>
+
                           <Menu.Item
                             leftSection={<ShieldCheck className="w-3.5 h-3.5 text-brand" />}
                             onClick={() =>

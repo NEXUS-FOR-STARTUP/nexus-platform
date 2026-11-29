@@ -44,8 +44,12 @@ test("admin stats revenue uses paid orders, not legacy payments", async () => {
   client.case.findMany = async () => [];
   client.user.findMany = async () => [];
   client.order.aggregate = async (args: unknown) => {
-    const query = args as { where?: { status?: string }; _sum?: { total_amount?: boolean } };
+    const query = args as {
+      where?: { status?: string; user?: { is_dev?: boolean } };
+      _sum?: { total_amount?: boolean };
+    };
     assert.equal(query.where?.status, "paid");
+    assert.equal(query.where?.user?.is_dev, false);
     assert.equal(query._sum?.total_amount, true);
     return {
       _sum: {
@@ -76,6 +80,8 @@ test("admin stats revenue uses paid orders, not legacy payments", async () => {
     const strings = args[0];
     const text = Array.isArray(strings) ? strings.join(" ") : String(strings?.strings ? strings.strings.join(" ") : strings);
     if (text.includes("orders o")) {
+      assert.match(text, /NOT EXISTS\s*\(\s*SELECT 1 FROM users u/i);
+      assert.match(text, /u\.is_dev\s*=\s*TRUE/i);
       const buckets: Array<{ label: string; ord: number; startDate: Date; endDate: Date }> = [];
       const now = new Date();
       for (let i = 6; i >= 0; i--) {

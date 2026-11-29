@@ -24,6 +24,7 @@ import { listAdminUsersUseCase } from "../application/list-admin-users.usecase.j
 import { banUserUseCase } from "../application/ban-user.usecase.js";
 import { unbanUserUseCase } from "../application/unban-user.usecase.js";
 import { assignUserRoleUseCase } from "../application/assign-user-role.usecase.js";
+import { setUserDevFlagUseCase } from "../application/set-user-dev-flag.usecase.js";
 import { exportAdminDataUseCase, parseExportResource } from "../application/export-admin-data.usecase.js";
 import { listAdminOrdersUseCase } from "../application/list-admin-orders.usecase.js";
 import { getAdminOrderDetailUseCase } from "../application/get-admin-order-detail.usecase.js";
@@ -490,6 +491,27 @@ export async function assignUserRoleHandler(c: Context) {
     const result = await assignUserRoleUseCase(authResult.session.user.id, userId, body.role);
     return c.json(result);
   } catch (error: any) {
+    return handleError(c, error);
+  }
+}
+
+export async function setUserDevFlagHandler(c: Context) {
+  const authResult = await getAdminSession(c);
+  if (!authResult.ok) {
+    return c.json({ code: "FORBIDDEN", message: authResult.error }, authResult.status);
+  }
+
+  const userId = c.req.param("id")!;
+
+  try {
+    const body = (await readJsonBody(c)) as { is_dev?: unknown } | null;
+    if (typeof body?.is_dev !== "boolean") {
+      return c.json({ code: "INVALID_IS_DEV", message: "is_dev phải là boolean" }, 400);
+    }
+
+    const result = await setUserDevFlagUseCase(authResult.session.user.id, userId, body.is_dev);
+    return c.json(result);
+  } catch (error: unknown) {
     return handleError(c, error);
   }
 }

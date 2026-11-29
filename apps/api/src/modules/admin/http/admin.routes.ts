@@ -21,6 +21,7 @@ import {
   banUserHandler,
   unbanUserHandler,
   assignUserRoleHandler,
+  setUserDevFlagHandler,
   exportAdminDataHandler,
   listAdminOrdersHandler,
   getAdminOrderDetailHandler,
@@ -79,6 +80,7 @@ adminRouter.post("/users", createAdminUserHandler);
 adminRouter.post("/users/:id/ban", banUserHandler);
 adminRouter.post("/users/:id/unban", unbanUserHandler);
 adminRouter.patch("/users/:id/role", assignUserRoleHandler);
+adminRouter.patch("/users/:id/dev", setUserDevFlagHandler);
 
 // Worker & Queue Monitoring
 adminRouter.get("/workers/stats", getAdminWorkerStatsHandler);

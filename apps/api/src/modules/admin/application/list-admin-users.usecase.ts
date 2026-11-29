@@ -67,6 +67,7 @@ export async function listAdminUsersUseCase(query: ListAdminUsersQuery = {}) {
         email_verified: true,
         image: true,
         role: true,
+        is_dev: true,
         banned: true,
         ban_reason: true,
         ban_expires: true,

@@ -86,6 +86,23 @@ export function useAdminUsers(params: UseAdminUsersParams = {}) {
     },
   });
 
+  const setUserDevFlagMutation = useMutation({
+    mutationFn: async ({
+      userId,
+      isDev,
+    }: {
+      userId: string;
+      isDev: boolean;
+    }) => {
+      const res = await apiClient.patch(`/admin/users/${userId}/dev`, { is_dev: isDev });
+      return res.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin-users"] });
+      queryClient.invalidateQueries({ queryKey: ["admin-stats"] });
+    },
+  });
+
   return {
     users: usersQuery.data?.users || [],
     total: usersQuery.data?.total || 0,
@@ -105,5 +122,8 @@ export function useAdminUsers(params: UseAdminUsersParams = {}) {
 
     assignRole: assignRoleMutation.mutateAsync,
     isAssigningRole: assignRoleMutation.isPending,
+
+    setUserDevFlag: setUserDevFlagMutation.mutateAsync,
+    isSettingUserDevFlag: setUserDevFlagMutation.isPending,
   };
 }
