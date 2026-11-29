@@ -91,3 +91,4 @@ Sau khi xác minh, ghi 1 dòng theo format trên (ví dụ: `2026-08-03 HH:MM | 
 | 2026-11-23 15:58 | fefbb839 | staging | queue OOM: worker thôi trả `AgentExecutionResult` (nguồn 400 KB–18 MB/job trong Redis, cả job hash lẫn events stream) + `streams.events.maxLen` 100 thay vì 10 000; api sha256:0f750ac9630d, worker sha256:eb569bfeffb9 | 🔵 api 🟠 worker |
 | 2026-11-30 01:44 | 55513722 | staging | 14px type floor + admin order copy cleanup; CI pin Bun 1.4.5; api sha256:30a6cd33cae9, web sha256:11bdac7e167e | 🔵 api 🟢 web |
 | 2026-11-30 02:06 | 6e567444 | staging | cờ `users.is_dev` + loại tài khoản dev khỏi doanh thu admin; migration `20261130120000_user_is_dev`; api sha256:e51781a38133, web sha256:b95de4474cf5 | 🔵 api 🟢 web |
+| 2026-11-30 02:46 | 38463fef | staging | admin money audit: lọc dev khỏi case KPI, nợ outstanding, hết cắt badge news/documents; api sha256:12d4d18fc4e7, web sha256:e94279444582 | 🔵 api 🟢 web |
