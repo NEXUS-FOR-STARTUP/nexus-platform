@@ -16,6 +16,7 @@ import {
   paymentKindFor,
   readOrderMeta,
   summarizeFunding,
+  toReceivableView,
 } from "./order-funding-view.js";
 import type { AdminOrderFunding, AdminOrderListItem, AdminOrdersResponse } from "./admin-orders.dto.js";
 
@@ -133,7 +134,7 @@ export async function listAdminOrdersUseCase(query: ListAdminOrdersQuery = {}): 
       funding_parts: describeFundingParts(orderLines, ctx),
       allocation_mismatch: mismatch,
       mismatch_reason: describeMismatch(order.total_amount, allocated, mismatch),
-      receivable: order.receivable,
+      receivable: toReceivableView(order.receivable),
     };
 
     const searchText = [
@@ -177,7 +178,7 @@ export async function listAdminOrdersUseCase(query: ListAdminOrdersQuery = {}): 
   const total = entries.length;
   const amount = entries.reduce((sum, entry) => sum + entry.item.total_amount, 0);
   const sepayCollected = entries.reduce((sum, entry) => sum + entry.sepay, 0);
-  const receivableDue = entries.reduce((sum, entry) => sum + (entry.item.receivable?.amount_due ?? 0), 0);
+  const receivableDue = entries.reduce((sum, entry) => sum + (entry.item.receivable?.outstanding ?? 0), 0);
   const page = entries.slice(offset, offset + limit);
 
   const pageIds = page.map((entry) => entry.item.id);

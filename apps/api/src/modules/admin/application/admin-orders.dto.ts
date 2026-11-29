@@ -12,6 +12,13 @@ export interface AdminOrderFundingPart {
   label: string;
 }
 
+export interface AdminOrderReceivable {
+  id: string;
+  code: string;
+  amount_due: number;
+  outstanding: number;
+}
+
 export interface AdminOrderListItem {
   id: string;
   user: { id: string; name: string; email: string; display_username: string | null; is_dev: boolean } | null;
@@ -28,7 +35,7 @@ export interface AdminOrderListItem {
   funding_parts: AdminOrderFundingPart[];
   allocation_mismatch: boolean;
   mismatch_reason: string | null;
-  receivable: { id: string; code: string; amount_due: number } | null;
+  receivable: AdminOrderReceivable | null;
 }
 
 export interface AdminOrdersResponse {

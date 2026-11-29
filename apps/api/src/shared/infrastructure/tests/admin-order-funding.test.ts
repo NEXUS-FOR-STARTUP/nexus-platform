@@ -7,6 +7,7 @@ import {
   describeFundingParts,
   describeMismatch,
   describeWalletRow,
+  toReceivableView,
 } from "../../../modules/admin/application/order-funding-view.js";
 
 let seq = 0;
@@ -258,4 +259,18 @@ test("wallet rows get a Vietnamese type and a reference code", () => {
     reference_label: "#order-12",
     reference_kind: "order",
   });
+});
+
+test("order receivable view reports outstanding after payments and write-offs", () => {
+  const view = toReceivableView({
+    id: "rec-1",
+    code: "CRDEBT63FC7B",
+    amount_due: 100_000,
+    payments: [{ applied_amount: 30_000 }],
+    adjustments: [{ amount: 10_000 }],
+  });
+
+  assert.equal(view?.amount_due, 100_000);
+  assert.equal(view?.outstanding, 60_000);
+  assert.equal(toReceivableView(null), null);
 });

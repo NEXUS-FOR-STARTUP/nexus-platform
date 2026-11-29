@@ -36,9 +36,14 @@ export interface ReceivableState {
   status: ReceivableStatus;
 }
 
+/** Công thức còn nợ dùng chung cho mọi màn hình. */
+export function computeOutstanding(amountDue: number, applied: number, writtenOff: number): number {
+  return Math.max(0, amountDue - applied - writtenOff);
+}
+
 /** Duy nhất một nơi tính còn nợ/trạng thái: danh sách, trang công khai và kiểm thanh toán dùng chung. */
 export function computeReceivableState(totals: ReceivableTotals, dueAt: Date, now: Date): ReceivableState {
-  const outstanding = Math.max(0, totals.amountDue - totals.applied - totals.writtenOff);
+  const outstanding = computeOutstanding(totals.amountDue, totals.applied, totals.writtenOff);
   const overpaid = totals.gross - totals.applied;
   let status: ReceivableStatus;
   if (outstanding === 0) status = totals.applied > 0 ? "settled" : "written_off";

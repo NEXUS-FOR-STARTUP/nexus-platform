@@ -120,7 +120,7 @@ export default function AdminOrderDetailDrawer({
                 ) : (
                   <span>{detail.receivable.code}</span>
                 )}{" "}
-                · còn <strong>{formatVndAmount(detail.receivable.amount_due)}</strong>
+                · còn <strong>{formatVndAmount(detail.receivable.outstanding)}</strong>
               </Text>
             ) : null}
           </Stack>

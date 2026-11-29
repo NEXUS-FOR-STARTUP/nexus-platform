@@ -28,7 +28,7 @@ export interface AdminOrderListItem {
   funding_parts: AdminOrderFundingPart[];
   allocation_mismatch: boolean;
   mismatch_reason: string | null;
-  receivable: { id: string; code: string; amount_due: number } | null;
+  receivable: { id: string; code: string; amount_due: number; outstanding: number } | null;
 }
 
 export interface AdminOrdersResponse {

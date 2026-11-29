@@ -18,7 +18,15 @@ const orderListSelect = {
       package: { select: { name: true } },
     },
   },
-  receivable: { select: { id: true, code: true, amount_due: true } },
+  receivable: {
+    select: {
+      id: true,
+      code: true,
+      amount_due: true,
+      payments: { select: { applied_amount: true } },
+      adjustments: { select: { amount: true } },
+    },
+  },
   discount_redemption: { select: { code: { select: { code: true } } } },
 } satisfies Prisma.OrderSelect;
 

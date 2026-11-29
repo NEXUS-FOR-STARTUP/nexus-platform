@@ -2,9 +2,11 @@ import type { FundingLedgerRow, FundingLine } from "../domain/order-funding.js";
 import type {
   AdminOrderFundingMethod,
   AdminOrderFundingPart,
+  AdminOrderReceivable,
   AdminOrderWalletRow,
 } from "./admin-orders.dto.js";
 import type { AdminOrderRecord } from "../infrastructure/admin-order.repository.js";
+import { computeOutstanding } from "../../receivables/domain/receivable.domain.js";
 
 export interface DepositOrigin {
   id: string;
@@ -24,6 +26,20 @@ export interface ReceivableOrigin {
 export interface CaseOrigin {
   id: string;
   case_code: string;
+}
+
+export function toReceivableView(
+  receivable: AdminOrderRecord["receivable"],
+): AdminOrderReceivable | null {
+  if (!receivable) return null;
+  const applied = receivable.payments.reduce((sum, payment) => sum + payment.applied_amount, 0);
+  const writtenOff = receivable.adjustments.reduce((sum, adjustment) => sum + adjustment.amount, 0);
+  return {
+    id: receivable.id,
+    code: receivable.code,
+    amount_due: receivable.amount_due,
+    outstanding: computeOutstanding(receivable.amount_due, applied, writtenOff),
+  };
 }
 
 export interface FundingContext {

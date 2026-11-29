@@ -18,6 +18,7 @@ import {
   paymentKindFor,
   readOrderMeta,
   summarizeFunding,
+  toReceivableView,
 } from "./order-funding-view.js";
 import type {
   AdminOrderCreditRow,
@@ -142,7 +143,7 @@ export async function getAdminOrderDetailUseCase(id: string): Promise<AdminOrder
     funding_parts: describeFundingParts(lines, ctx),
     allocation_mismatch: mismatch,
     mismatch_reason: describeMismatch(order.total_amount, allocated, mismatch),
-    receivable: order.receivable,
+    receivable: toReceivableView(order.receivable),
     items,
     credit_rows: creditRows,
     funding_lines: fundingLines,
