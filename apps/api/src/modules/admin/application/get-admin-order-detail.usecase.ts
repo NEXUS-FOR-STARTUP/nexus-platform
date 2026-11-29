@@ -12,6 +12,9 @@ import {
 import {
   buildFundingContext,
   classifyFundingLine,
+  describeFundingParts,
+  describeMismatch,
+  describeWalletRow,
   paymentKindFor,
   readOrderMeta,
   summarizeFunding,
@@ -23,6 +26,10 @@ import type {
   AdminOrderItemRow,
   AdminOrderWalletRow,
 } from "./admin-orders.dto.js";
+
+const unique = (ids: (string | null | undefined)[]): string[] => [
+  ...new Set(ids.filter((id): id is string => !!id)),
+];
 
 export async function getAdminOrderDetailUseCase(id: string): Promise<AdminOrderDetail> {
   if (!id) throw new AppError(400, "INVALID_ORDER_ID", "Mã đơn không hợp lệ");
@@ -38,13 +45,16 @@ export async function getAdminOrderDetailUseCase(id: string): Promise<AdminOrder
   const ledger = await findWalletLedgerRows(walletIds);
   const { lines, mismatch_order_ids } = allocateFunding(ledger, [order.id]);
 
-  const creditSourceIds = [
-    ...new Set(lines.map((line) => line.credit_source_id).filter((sourceId): sourceId is string => !!sourceId)),
-  ];
+  const creditSourceIds = unique(lines.map((line) => line.credit_source_id));
+  const walletDepositIds = unique(ledger.filter((row) => row.type === "deposit").map((row) => row.source_id));
+  const walletReceivableIds = unique(ledger.filter((row) => row.type === "adjustment").map((row) => row.source_id));
+  const walletCaseIds = unique(ledger.filter((row) => row.type === "refund").map((row) => row.source_id));
+  const caseIds = unique(credits.map((row) => row.case_id));
+
   const [deposits, receivables, cases] = await Promise.all([
-    findDepositOrigins(creditSourceIds),
-    findReceivableOrigins(creditSourceIds),
-    findCaseOrigins(creditSourceIds),
+    findDepositOrigins(unique([...creditSourceIds, ...walletDepositIds])),
+    findReceivableOrigins(unique([...creditSourceIds, ...walletReceivableIds])),
+    findCaseOrigins(unique([...creditSourceIds, ...walletCaseIds])),
   ]);
   const ctx = buildFundingContext(deposits, receivables, cases);
 
@@ -82,24 +92,29 @@ export async function getAdminOrderDetailUseCase(id: string): Promise<AdminOrder
     created_at: row.created_at.toISOString(),
   }));
 
-  const walletLedger: AdminOrderWalletRow[] = ledger.slice(-50).map((row) => ({
-    id: row.id,
-    type: row.type,
-    amount: row.amount,
-    balance_before: row.balance_before,
-    balance_after: row.balance_after,
-    source_id: row.source_id,
-    created_at: row.created_at.toISOString(),
-    is_order_withdrawal:
-      row.type === "withdrawal" && row.source_type === "order" && row.source_id === order.id,
-  }));
+  // Newest first for the UI; the allocator already used the ascending copy.
+  const walletLedger: AdminOrderWalletRow[] = [...ledger].reverse().map((row) => {
+    const view = describeWalletRow(row, ctx);
+    return {
+      id: row.id,
+      type: row.type,
+      ...view,
+      amount: row.amount,
+      balance_before: row.balance_before,
+      balance_after: row.balance_after,
+      source_id: row.source_id,
+      created_at: row.created_at.toISOString(),
+      is_order_withdrawal:
+        row.type === "withdrawal" && row.source_type === "order" && row.source_id === order.id,
+    };
+  });
 
   const items: AdminOrderItemRow[] = order.items.map((item) => ({
     id: item.id,
     service_type: item.service_type,
     quantity: item.quantity,
-    unit_price: item.unit_price,
     amount: item.amount,
+    unit_price: item.unit_price,
     package_name: item.package?.name ?? null,
   }));
 
@@ -119,15 +134,18 @@ export async function getAdminOrderDetailUseCase(id: string): Promise<AdminOrder
     status: order.status,
     created_at: order.created_at.toISOString(),
     credits: credits.reduce((sum, row) => sum + row.amount, 0),
-    case_ids: [...new Set(credits.map((row) => row.case_id))],
+    case_ids: caseIds,
+    case_codes: [...new Set(creditRows.map((row) => row.case_code))],
     payment_kind: paymentKindFor(order),
     funding: mismatch ? null : funding,
-    reconciled: order.total_amount > 0 && !mismatch && funding.auto === order.total_amount,
+    funding_parts: describeFundingParts(lines, ctx),
     allocation_mismatch: mismatch,
+    mismatch_reason: describeMismatch(order.total_amount, allocated, mismatch),
+    receivable: order.receivable,
     items,
     credit_rows: creditRows,
     funding_lines: fundingLines,
     wallet_ledger: walletLedger,
-    receivable: order.receivable,
+    wallet_ledger_total: ledger.length,
   };
 }

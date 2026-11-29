@@ -11,6 +11,8 @@ import {
 } from "../infrastructure/admin-order.repository.js";
 import {
   buildFundingContext,
+  describeFundingParts,
+  describeMismatch,
   paymentKindFor,
   readOrderMeta,
   summarizeFunding,
@@ -27,7 +29,6 @@ export interface ListAdminOrdersQuery {
   status?: string;
   payment_kind?: string;
   deposit_method?: string;
-  reconciled?: string;
   from?: string;
   to?: string;
   sort?: string;
@@ -45,13 +46,6 @@ function parseDate(value: string | undefined, field: string): Date | undefined {
   return date;
 }
 
-function parseReconciled(value: string | undefined): boolean | undefined {
-  if (value === undefined || value === "") return undefined;
-  if (value === "true") return true;
-  if (value === "false") return false;
-  throw new AppError(400, "INVALID_QUERY", "reconciled chỉ nhận true hoặc false");
-}
-
 export async function listAdminOrdersUseCase(query: ListAdminOrdersQuery = {}): Promise<AdminOrdersResponse> {
   const limit = Math.min(Math.max(Number(query.limit) || 20, 1), 100);
   const offset = Math.max(Number(query.offset) || 0, 0);
@@ -60,7 +54,6 @@ export async function listAdminOrdersUseCase(query: ListAdminOrdersQuery = {}): 
   const depositMethod = query.deposit_method && query.deposit_method !== "all" ? query.deposit_method : undefined;
   const sort = query.sort && SORTS.includes(query.sort) ? query.sort : "created_at";
   const direction = query.direction === "asc" ? "asc" : "desc";
-  const reconciled = parseReconciled(query.reconciled);
 
   if (status && !STATUSES.includes(status)) throw new AppError(400, "INVALID_QUERY", "status không hợp lệ");
   if (paymentKind && !PAYMENT_KINDS.includes(paymentKind)) {
@@ -101,7 +94,7 @@ export async function listAdminOrdersUseCase(query: ListAdminOrdersQuery = {}): 
   }
   const mismatched = new Set(mismatch_order_ids);
 
-  type Entry = { item: AdminOrderListItem; searchText: string };
+  type Entry = { item: AdminOrderListItem; searchText: string; sepay: number };
   let entries: Entry[] = orders.map((order) => {
     const orderLines = linesByOrder.get(order.id) ?? [];
     const { funding, allocated } = summarizeFunding(orderLines, ctx);
@@ -131,10 +124,13 @@ export async function listAdminOrdersUseCase(query: ListAdminOrdersQuery = {}): 
       created_at: order.created_at.toISOString(),
       credits: 0,
       case_ids: [],
+      case_codes: [],
       payment_kind: paymentKindForOrder,
       funding: mismatch ? null : funding,
-      reconciled: order.total_amount > 0 && !mismatch && funding.auto === order.total_amount,
+      funding_parts: describeFundingParts(orderLines, ctx),
       allocation_mismatch: mismatch,
+      mismatch_reason: describeMismatch(order.total_amount, allocated, mismatch),
+      receivable: order.receivable,
     };
 
     const searchText = [
@@ -147,7 +143,7 @@ export async function listAdminOrdersUseCase(query: ListAdminOrdersQuery = {}): 
       .join(" ")
       .toLowerCase();
 
-    return { item, searchText };
+    return { item, searchText, sepay: funding.auto };
   });
 
   const search = query.search?.trim().toLowerCase();
@@ -166,10 +162,6 @@ export async function listAdminOrdersUseCase(query: ListAdminOrdersQuery = {}): 
     });
   }
 
-  if (reconciled !== undefined) {
-    entries = entries.filter((entry) => entry.item.reconciled === reconciled);
-  }
-
   const factor = direction === "asc" ? 1 : -1;
   entries.sort((a, b) => {
     const delta =
@@ -181,18 +173,24 @@ export async function listAdminOrdersUseCase(query: ListAdminOrdersQuery = {}): 
 
   const total = entries.length;
   const amount = entries.reduce((sum, entry) => sum + entry.item.total_amount, 0);
-  const reconciledOrders = entries.filter((entry) => entry.item.reconciled).length;
+  const sepayCollected = entries.reduce((sum, entry) => sum + entry.sepay, 0);
+  const receivableDue = entries.reduce((sum, entry) => sum + (entry.item.receivable?.amount_due ?? 0), 0);
   const page = entries.slice(offset, offset + limit);
 
   const pageIds = page.map((entry) => entry.item.id);
   const creditRows = await findCreditRows(pageIds);
-  const creditsByOrder = new Map<string, { credits: number; caseIds: Set<string> }>();
+  const creditsByOrder = new Map<string, { credits: number; caseIds: Set<string>; caseCodes: Set<string> }>();
   for (const row of creditRows) {
     const orderId = row.reference_id;
     if (!orderId) continue;
-    const bucket = creditsByOrder.get(orderId) ?? { credits: 0, caseIds: new Set<string>() };
+    const bucket = creditsByOrder.get(orderId) ?? {
+      credits: 0,
+      caseIds: new Set<string>(),
+      caseCodes: new Set<string>(),
+    };
     bucket.credits += row.amount;
     bucket.caseIds.add(row.case_id);
+    bucket.caseCodes.add(row.case.case_code);
     creditsByOrder.set(orderId, bucket);
   }
 
@@ -202,6 +200,7 @@ export async function listAdminOrdersUseCase(query: ListAdminOrdersQuery = {}): 
       ...item,
       credits: bucket?.credits ?? 0,
       case_ids: bucket ? [...bucket.caseIds] : [],
+      case_codes: bucket ? [...bucket.caseCodes] : [],
     };
   });
 
@@ -213,8 +212,8 @@ export async function listAdminOrdersUseCase(query: ListAdminOrdersQuery = {}): 
     kpis: {
       orders: total,
       amount,
-      reconciled_orders: reconciledOrders,
-      unreconciled_orders: total - reconciledOrders,
+      sepay_collected: sepayCollected,
+      receivable_due: receivableDue,
     },
   };
 }

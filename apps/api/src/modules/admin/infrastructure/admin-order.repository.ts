@@ -40,7 +40,7 @@ export type WalletLedgerRecord = Prisma.WalletTransactionGetPayload<{ select: ty
 
 /**
  * shortcut: fetch every matching order and allocate in memory; upgrade to a SQL keyed allocator
- * when orders exceed ~5k rows (filtering by reconciled/payment_kind is derived, not stored).
+ * when orders exceed ~5k rows (filtering by payment_kind is derived, not stored).
  */
 export async function findAdminOrders(filter: {
   status?: string;

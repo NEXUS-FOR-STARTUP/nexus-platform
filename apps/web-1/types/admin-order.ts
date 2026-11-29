@@ -4,6 +4,14 @@ export interface AdminOrderFunding {
   other: number;
 }
 
+export type AdminOrderFundingMethod = "auto" | "manual" | "refund" | "paylater" | "other";
+
+export interface AdminOrderFundingPart {
+  method: AdminOrderFundingMethod;
+  amount: number;
+  label: string;
+}
+
 export interface AdminOrderListItem {
   id: string;
   user: { id: string; name: string; email: string; display_username: string | null } | null;
@@ -14,10 +22,13 @@ export interface AdminOrderListItem {
   created_at: string;
   credits: number;
   case_ids: string[];
+  case_codes: string[];
   payment_kind: "wallet" | "paylater" | "free";
   funding: AdminOrderFunding | null;
-  reconciled: boolean;
+  funding_parts: AdminOrderFundingPart[];
   allocation_mismatch: boolean;
+  mismatch_reason: string | null;
+  receivable: { id: string; code: string; amount_due: number } | null;
 }
 
 export interface AdminOrdersResponse {
@@ -28,15 +39,15 @@ export interface AdminOrdersResponse {
   kpis: {
     orders: number;
     amount: number;
-    reconciled_orders: number;
-    unreconciled_orders: number;
+    sepay_collected: number;
+    receivable_due: number;
   };
 }
 
 export interface AdminOrderFundingLine {
   order_id: string;
   amount: number;
-  method: "auto" | "manual" | "refund" | "paylater" | "other";
+  method: AdminOrderFundingMethod;
   credit_type: string;
   credit_source_id: string | null;
   transfer_content: string | null;
@@ -60,10 +71,13 @@ export interface AdminOrderCreditRow {
 export interface AdminOrderWalletRow {
   id: string;
   type: string;
+  type_label: string;
   amount: number;
   balance_before: number;
   balance_after: number;
   source_id: string | null;
+  reference_label: string | null;
+  reference_kind: "order" | "deposit" | "receivable" | "case" | null;
   created_at: string;
   is_order_withdrawal: boolean;
 }
@@ -82,5 +96,5 @@ export interface AdminOrderDetail extends AdminOrderListItem {
   credit_rows: AdminOrderCreditRow[];
   funding_lines: AdminOrderFundingLine[];
   wallet_ledger: AdminOrderWalletRow[];
-  receivable: { id: string; code: string; amount_due: number } | null;
+  wallet_ledger_total: number;
 }

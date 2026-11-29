@@ -11,7 +11,6 @@ export interface AdminOrderFilters {
   status?: string;
   payment_kind?: string;
   deposit_method?: string;
-  reconciled?: string;
   page: number;
 }
 
@@ -26,7 +25,6 @@ export function useAdminOrders(filters: AdminOrderFilters, enabled = true) {
           payment_kind: filters.payment_kind && filters.payment_kind !== "all" ? filters.payment_kind : undefined,
           deposit_method:
             filters.deposit_method && filters.deposit_method !== "all" ? filters.deposit_method : undefined,
-          reconciled: filters.reconciled && filters.reconciled !== "all" ? filters.reconciled : undefined,
           limit: ADMIN_ORDERS_PAGE_SIZE,
           offset: (filters.page - 1) * ADMIN_ORDERS_PAGE_SIZE,
         },

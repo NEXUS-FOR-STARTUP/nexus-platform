@@ -1,17 +1,18 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { MagnifyingGlass as Search, ArrowClockwise as Refresh } from "@phosphor-icons/react";
 import { Group, Select, TextInput, Tooltip } from "@mantine/core";
 import { useDebouncedValue } from "@mantine/hooks";
-import { formatPrice } from "@/lib/pricing";
+import { formatVndAmount } from "@/lib/pricing";
 import { useAdminOrders, ADMIN_ORDERS_PAGE_SIZE } from "../hooks/useAdminOrders";
 import AdminOrdersTable from "./AdminOrdersTable";
 import AdminOrderDetailDrawer from "./AdminOrderDetailDrawer";
 
 const STATUS_OPTIONS = [
   { value: "all", label: "Tất cả trạng thái" },
-  { value: "paid", label: "Đã thanh toán" },
+  { value: "paid", label: "Đã cộng lượt" },
   { value: "pending", label: "Chờ thanh toán" },
   { value: "refunded", label: "Đã hoàn tiền" },
   { value: "cancelled", label: "Đã hủy" },
@@ -25,28 +26,46 @@ const PAYMENT_KIND_OPTIONS = [
 ];
 
 const DEPOSIT_METHOD_OPTIONS = [
-  { value: "all", label: "Mọi nguồn nạp" },
-  { value: "auto", label: "Tự động (SePay)" },
+  { value: "all", label: "Mọi nguồn tiền" },
+  { value: "auto", label: "SePay tự động" },
   { value: "manual", label: "Ảnh chuyển khoản" },
   { value: "other", label: "Hoàn tiền / trả sau" },
   { value: "none", label: "Không qua ví" },
 ];
 
-const RECONCILED_OPTIONS = [
-  { value: "all", label: "Mọi đối soát" },
-  { value: "true", label: "Đã đối soát" },
-  { value: "false", label: "Chưa đối soát" },
-];
+function filterValue(raw: string | null, allowed: readonly string[]) {
+  return raw && allowed.includes(raw) ? raw : "all";
+}
 
-export default function AdminOrdersTab() {
-  const [search, setSearch] = useState("");
+export default function AdminOrdersTab({ orderId = null }: { orderId?: string | null }) {
+  const searchParams = useSearchParams();
+  const [search, setSearch] = useState(() => searchParams.get("search") ?? "");
   const [debouncedSearch] = useDebouncedValue(search, 350);
-  const [status, setStatus] = useState("all");
-  const [paymentKind, setPaymentKind] = useState("all");
-  const [depositMethod, setDepositMethod] = useState("all");
-  const [reconciled, setReconciled] = useState("all");
-  const [page, setPage] = useState(1);
-  const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
+  const [status, setStatus] = useState(() =>
+    filterValue(searchParams.get("status"), STATUS_OPTIONS.map((option) => option.value)),
+  );
+  const [paymentKind, setPaymentKind] = useState(() =>
+    filterValue(searchParams.get("payment_kind"), PAYMENT_KIND_OPTIONS.map((option) => option.value)),
+  );
+  const [depositMethod, setDepositMethod] = useState(() =>
+    filterValue(searchParams.get("deposit_method"), DEPOSIT_METHOD_OPTIONS.map((option) => option.value)),
+  );
+  const [page, setPage] = useState(() => {
+    const rawPage = Number(searchParams.get("page"));
+    return Number.isInteger(rawPage) && rawPage > 0 ? rawPage : 1;
+  });
+  const router = useRouter();
+  const setSelectedOrderId = (nextOrderId: string | null) => {
+    const params = new URLSearchParams();
+    if (search.trim()) params.set("search", search.trim());
+    if (status !== "all") params.set("status", status);
+    if (paymentKind !== "all") params.set("payment_kind", paymentKind);
+    if (depositMethod !== "all") params.set("deposit_method", depositMethod);
+    if (page > 1) params.set("page", String(page));
+    const query = params.toString();
+    if (nextOrderId) router.push(`/admin/orders/${nextOrderId}${query ? `?${query}` : ""}`, { scroll: false });
+    else router.replace(`/admin?tab=orders${query ? `&${query}` : ""}`, { scroll: false });
+  };
 
   const filters = useMemo(
     () => ({
@@ -54,10 +73,9 @@ export default function AdminOrdersTab() {
       status,
       payment_kind: paymentKind,
       deposit_method: depositMethod,
-      reconciled,
       page,
     }),
-    [debouncedSearch, status, paymentKind, depositMethod, reconciled, page],
+    [debouncedSearch, status, paymentKind, depositMethod, page],
   );
 
   const { data, isLoading, isFetching, error, refetch } = useAdminOrders(filters);
@@ -69,9 +87,17 @@ export default function AdminOrdersTab() {
       <div className="grid grid-cols-2 xl:grid-cols-4 gap-3">
         {[
           { label: "Đơn hàng", value: kpis ? `${kpis.orders}` : "—" },
-          { label: "Tổng tiền", value: kpis ? formatPrice(kpis.amount) : "—" },
-          { label: "Đã đối soát", value: kpis ? `${kpis.reconciled_orders}` : "—", tone: "text-success" },
-          { label: "Chưa đối soát", value: kpis ? `${kpis.unreconciled_orders}` : "—", tone: "text-warning" },
+          { label: "Giá trị đơn", value: kpis ? formatVndAmount(kpis.amount) : "—" },
+          {
+            label: "Đã nhận (SePay)",
+            value: kpis ? formatVndAmount(kpis.sepay_collected) : "—",
+            tone: "text-success",
+          },
+          {
+            label: "Khách còn nợ",
+            value: kpis ? formatVndAmount(kpis.receivable_due) : "—",
+            tone: "text-danger",
+          },
         ].map((kpi) => (
           <div key={kpi.label} className="p-3 rounded-lg border border-border-app bg-surface-app">
             <p className="text-text-muted text-[11px] uppercase tracking-wide">{kpi.label}</p>
@@ -79,10 +105,13 @@ export default function AdminOrdersTab() {
           </div>
         ))}
       </div>
+      <p className="text-text-muted text-[11px]">
+        “Đã nhận” chỉ tính tiền vào ngân hàng qua SePay. “Khách còn nợ” là phần mua trả sau chưa thanh toán.
+      </p>
 
       <Group gap="sm" style={{ width: "100%" }}>
         <TextInput
-          placeholder="Tìm mã đơn, khách, nội dung chuyển khoản, mã GD ngân hàng..."
+          placeholder="Tìm mã đơn, khách, nội dung chuyển khoản, mã giao dịch ngân hàng..."
           leftSection={<Search className="w-4 h-4 text-text-muted" />}
           value={search}
           onChange={(event) => {
@@ -93,13 +122,12 @@ export default function AdminOrdersTab() {
           style={{ flexGrow: 1, minWidth: 260 }}
         />
         {[
-          { data: STATUS_OPTIONS, value: status, setValue: setStatus, width: 165 },
-          { data: PAYMENT_KIND_OPTIONS, value: paymentKind, setValue: setPaymentKind, width: 150 },
-          { data: DEPOSIT_METHOD_OPTIONS, value: depositMethod, setValue: setDepositMethod, width: 185 },
-          { data: RECONCILED_OPTIONS, value: reconciled, setValue: setReconciled, width: 150 },
+          { key: "status", data: STATUS_OPTIONS, value: status, setValue: setStatus, width: 165 },
+          { key: "payment-kind", data: PAYMENT_KIND_OPTIONS, value: paymentKind, setValue: setPaymentKind, width: 150 },
+          { key: "deposit-method", data: DEPOSIT_METHOD_OPTIONS, value: depositMethod, setValue: setDepositMethod, width: 185 },
         ].map((select) => (
           <Select
-            key={select.width}
+            key={select.key}
             data={select.data}
             value={select.value}
             onChange={(value) => {
@@ -137,7 +165,7 @@ export default function AdminOrdersTab() {
         />
       )}
 
-      <AdminOrderDetailDrawer orderId={selectedOrderId} onClose={() => setSelectedOrderId(null)} />
+      <AdminOrderDetailDrawer orderId={orderId} onClose={() => setSelectedOrderId(null)} />
     </div>
   );
 }

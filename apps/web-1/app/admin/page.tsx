@@ -2,7 +2,7 @@
 
 import React, { Suspense, useState } from "react";
 import dynamic from "next/dynamic";
-import { useSearchParams, useRouter } from "next/navigation";
+import { useSearchParams, useRouter, usePathname } from "next/navigation";
 import { useAdminDeposits } from "./hooks/useAdminDeposits";
 import { useAdminCases } from "./hooks/useAdminCases";
 import { useAdminDocuments } from "./hooks/useAdminDocuments";
@@ -22,10 +22,17 @@ import AdminOrdersTab from "./_components/AdminOrdersTab";
 import { useAdminStats } from "./hooks/useAdminStats";
 import { useAdminWorkerStats } from "./hooks/useAdminWorkers";
 import LoadingSkeleton from "@/components/ui/LoadingSkeleton";
-import { Shield, CreditCard, Receipt, UserCheck, CheckCircle, FileText, Gear as Settings, ChartBar as BarChart3, Kanban as FolderKanban, Pulse as Activity, Users, Clock, Robot as Bot, Newspaper } from "@phosphor-icons/react";
+import { CreditCard, Receipt, UserCheck, CheckCircle, FileText, Gear as Settings, ChartBar as BarChart3, Kanban as FolderKanban, Pulse as Activity, Users, Clock, Robot as Bot, Newspaper } from "@phosphor-icons/react";
 import { Tooltip, UnstyledButton, Title, Text, Badge, Divider } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import classes from "../../components/layout/DoubleNavbar.module.css";
+
+function errorText(error: unknown): string | undefined {
+  if (typeof error !== "object" || error === null) return undefined;
+  const value = error as { message?: unknown; response?: { data?: { message?: unknown } } };
+  const message = value.response?.data?.message ?? value.message;
+  return typeof message === "string" ? message : undefined;
+}
 
 const AdminNewsManager = dynamic(
   () => import("./_components/news/AdminNewsManager").then((m) => m.AdminNewsManager),
@@ -45,15 +52,23 @@ export default function AdminHubPage() {
 function AdminHubPageInner() {
   const searchParams = useSearchParams();
   const router = useRouter();
+  const pathname = usePathname();
+  const pathOrderId = pathname.startsWith("/admin/orders/")
+    ? decodeURIComponent(pathname.slice("/admin/orders/".length))
+    : null;
   const [caseFilter, setCaseFilter] = useState<"all" | "triage" | "intake" | "unassigned" | "assigned" | "crud">("all");
   const VALID_TABS = ["payments", "orders", "cases", "documents", "packages", "stats", "users", "workers", "news"] as const;
   type AdminTab = typeof VALID_TABS[number];
   const rawTab = searchParams.get("tab");
-  const activeSection: AdminTab = (VALID_TABS as readonly string[]).includes(rawTab ?? "") ? (rawTab as AdminTab) : "stats";
+  const activeSection: AdminTab = pathOrderId
+    ? "orders"
+    : (VALID_TABS as readonly string[]).includes(rawTab ?? "")
+      ? (rawTab as AdminTab)
+      : "stats";
   // Canonical URL: missing/invalid tab is rewritten so the address bar always names the tab being queried.
   React.useEffect(() => {
-    if (rawTab !== activeSection) router.replace(`/admin?tab=${activeSection}`);
-  }, [rawTab, activeSection, router]);
+    if (!pathOrderId && rawTab !== activeSection) router.replace(`/admin?tab=${activeSection}`);
+  }, [pathOrderId, rawTab, activeSection, router]);
   const {
     deposits,
     isLoading: isPaymentsLoading,
@@ -82,6 +97,14 @@ function AdminHubPageInner() {
     deleteCase,
     refetchCases,
   } = useAdminCases(caseFilter, activeSection === "cases");
+
+  const caseDeepLink = searchParams.get("caseSearch");
+  React.useEffect(() => {
+    if (activeSection === "cases" && caseDeepLink) {
+      setCasesSearch(caseDeepLink);
+      setCasesPage(1);
+    }
+  }, [activeSection, caseDeepLink, setCasesSearch, setCasesPage]);
 
   const {
     documents,
@@ -123,10 +146,10 @@ function AdminHubPageInner() {
         message: "Đã duyệt nạp tiền thành công!",
         color: "green",
       });
-    } catch (e: any) {
+    } catch (e) {
       notifications.show({
         title: "Lỗi",
-        message: e?.response?.data?.message || "Gặp lỗi khi duyệt nạp tiền.",
+        message: errorText(e) || "Gặp lỗi khi duyệt nạp tiền.",
         color: "red",
       });
       throw e;
@@ -151,7 +174,7 @@ function AdminHubPageInner() {
         message: "Đã từ chối minh chứng nạp tiền và gửi lý do cho sinh viên.",
         color: "green",
       });
-    } catch (e) {
+    } catch {
       notifications.show({
         title: "Lỗi",
         message: "Gặp lỗi khi thực hiện từ chối nạp tiền.",
@@ -168,7 +191,7 @@ function AdminHubPageInner() {
         message: "Đã phân công Supporter chuyên môn phụ trách case thành công!",
         color: "green",
       });
-    } catch (e) {
+    } catch {
       notifications.show({
         title: "Lỗi",
         message: "Gặp lỗi khi thực hiện phân công.",
@@ -185,7 +208,7 @@ function AdminHubPageInner() {
         message: "Đã duyệt hồ sơ và chuyển sang hàng chờ phân công.",
         color: "green",
       });
-    } catch (e) {
+    } catch {
       notifications.show({
         title: "Lỗi",
         message: "Gặp lỗi khi duyệt hồ sơ.",
@@ -202,7 +225,7 @@ function AdminHubPageInner() {
         message: "Đã từ chối hồ sơ thành công.",
         color: "green",
       });
-    } catch (e) {
+    } catch {
       notifications.show({
         title: "Lỗi",
         message: "Gặp lỗi khi từ chối hồ sơ.",
@@ -220,7 +243,7 @@ function AdminHubPageInner() {
           message: "Đã xóa hồ sơ khỏi hệ thống.",
           color: "green",
         });
-      } catch (e) {
+      } catch {
         notifications.show({
           title: "Lỗi",
           message: "Gặp lỗi khi thực hiện xóa hồ sơ.",
@@ -238,10 +261,10 @@ function AdminHubPageInner() {
         message: "Đã xóa tài liệu khỏi hệ thống thành công!",
         color: "green",
       });
-    } catch (e: any) {
+    } catch (e) {
       notifications.show({
         title: "Lỗi",
-        message: `Gặp lỗi khi xóa tài liệu: ${e?.message || "Unknown error"}`,
+        message: `Gặp lỗi khi xóa tài liệu: ${errorText(e) || "Unknown error"}`,
         color: "red",
       });
     }
@@ -281,7 +304,7 @@ function AdminHubPageInner() {
     if (activeSection === "orders") {
       return {
         title: "Quản lý đơn hàng",
-        description: "Theo dõi đơn, lượt đã cộng và đối soát nguồn tiền nạp.",
+        description: "Theo dõi đơn, lượt đã cộng và nguồn tiền.",
         icon: Receipt,
       };
     }
@@ -474,7 +497,7 @@ function AdminHubPageInner() {
                   : activeSection === "payments"
                   ? "Duyệt minh chứng chuyển khoản."
                   : activeSection === "orders"
-                  ? "Đơn hàng & đối soát nguồn tiền."
+                  ? "Đơn hàng & nguồn tiền."
                   : activeSection === "cases"
                   ? "Phân loại ý tưởng & phân công."
                   : activeSection === "documents"
@@ -753,7 +776,7 @@ function AdminHubPageInner() {
               </div>
             ) : activeSection === "orders" ? (
               <div>
-                <AdminOrdersTab />
+                <AdminOrdersTab orderId={pathOrderId} />
               </div>
             ) : activeSection === "cases" ? (
               <div>

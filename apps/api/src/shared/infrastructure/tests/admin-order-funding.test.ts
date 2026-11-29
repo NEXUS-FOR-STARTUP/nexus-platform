@@ -1,7 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { allocateFunding, type FundingLedgerRow } from "../../../modules/admin/domain/order-funding.js";
+import { allocateFunding, type FundingLedgerRow, type FundingLine } from "../../../modules/admin/domain/order-funding.js";
+import {
+  buildFundingContext,
+  describeFundingParts,
+  describeMismatch,
+  describeWalletRow,
+} from "../../../modules/admin/application/order-funding-view.js";
 
 let seq = 0;
 
@@ -154,4 +160,102 @@ test("a broken balance chain marks every order in that wallet", () => {
   );
 
   assert.deepEqual(mismatch_order_ids, ["order-1"]);
+});
+
+const fundingContext = buildFundingContext(
+  [
+    {
+      id: "dep-manual",
+      transfer_content: "CRTOPUP1A2B3C",
+      bank_transaction_id: null,
+      verification_source: "manual",
+      proof_file_url: null,
+      bank_credited_at: null,
+    },
+    {
+      id: "dep-auto",
+      transfer_content: "CRTOPUP4D5E6F",
+      bank_transaction_id: "103112353",
+      verification_source: "auto",
+      proof_file_url: null,
+      bank_credited_at: new Date("2026-11-27T23:19:20Z"),
+    },
+  ],
+  [{ id: "rec-1", code: "CRDEBT63FC7B", amount_due: 79_000 }],
+  [{ id: "case-1", case_code: "NX-355810" }],
+);
+
+function fundingLine(over: Partial<FundingLine> & Pick<FundingLine, "credit_type" | "amount" | "credit_source_id">): FundingLine {
+  return {
+    order_id: "order-1",
+    credit_id: `credit-${++seq}`,
+    ...over,
+  };
+}
+
+test("funding parts carry the source name and case/receivable code", () => {
+  const parts = describeFundingParts(
+    [
+      fundingLine({ credit_type: "deposit", credit_source_id: "dep-manual", amount: 60_000 }),
+      fundingLine({ credit_type: "refund", credit_source_id: "case-1", amount: 19_000 }),
+      fundingLine({ credit_type: "adjustment", credit_source_id: "rec-1", amount: 79_000 }),
+      fundingLine({ credit_type: "deposit", credit_source_id: "dep-auto", amount: 49_000 }),
+    ],
+    fundingContext,
+  );
+
+  assert.deepEqual(
+    parts.map((part) => [part.method, part.label, part.amount]),
+    [
+      ["auto", "SePay", 49_000],
+      ["manual", "Ảnh chuyển khoản", 60_000],
+      ["refund", "Hoàn tiền hồ sơ NX-355810", 19_000],
+      ["paylater", "Mua trả sau CRDEBT63FC7B", 79_000],
+    ],
+  );
+});
+
+test("mismatch reason names the missing or excess amount", () => {
+  assert.equal(describeMismatch(79_000, 60_000, true), "Thiếu 19,000 VND trong sổ ví trước giao dịch");
+  assert.equal(describeMismatch(79_000, 80_000, true), "Sổ ví ghi vượt 1,000 VND so với giá trị đơn");
+  assert.equal(describeMismatch(79_000, 79_000, true), "Sổ ví bị đứt quãng, không khớp số dư");
+  assert.equal(describeMismatch(79_000, 79_000, false), null);
+});
+
+test("wallet rows get a Vietnamese type and a reference code", () => {
+  const adjustment = row({
+    type: "adjustment",
+    amount: 79_000,
+    balance_before: 0,
+    balance_after: 79_000,
+    created_at: new Date("2026-11-27T16:19:16Z"),
+    source_id: "rec-1",
+    source_type: "platform_bonus",
+  });
+  const refund = row({
+    type: "refund",
+    amount: 19_000,
+    balance_before: 0,
+    balance_after: 19_000,
+    created_at: new Date("2026-11-27T16:19:17Z"),
+    source_id: "case-1",
+    source_type: "case_refund",
+  });
+  const withdrawal = orderWithdrawal(79_000, 79_000, "2026-11-27T16:19:18Z", "order-12345678");
+
+  assert.deepEqual(describeWalletRow(adjustment, fundingContext), {
+    type_label: "Cấp tiền mua trả sau",
+    reference_label: "CRDEBT63FC7B",
+    reference_kind: "receivable",
+  });
+  assert.deepEqual(describeWalletRow(refund, fundingContext), {
+    type_label: "Hoàn tiền cho hồ sơ",
+    reference_label: "NX-355810",
+    reference_kind: "case",
+  });
+  assert.deepEqual(describeWalletRow(withdrawal, fundingContext), {
+    type_label: "Trừ tiền cho đơn",
+    reference_label: "#order-12",
+    reference_kind: "order",
+  });
 });
