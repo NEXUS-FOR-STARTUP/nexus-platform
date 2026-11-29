@@ -35,9 +35,14 @@ test("admin stats revenue uses paid orders, not legacy payments", async () => {
     { status: "pending", total_amount: 100000, created_at: paidOrderDate },
     { status: "refunded", total_amount: 200000, created_at: paidOrderDate },
   ];
-  client.case.count = async () => 0;
+  client.case.count = async (args: unknown) => {
+    const query = args as { where?: { owner?: { is_dev?: boolean } } };
+    assert.equal(query.where?.owner?.is_dev, false);
+    return 0;
+  };
   client.case.groupBy = async (args: unknown) => {
-    const query = args as { by?: string[] };
+    const query = args as { by?: string[]; where?: { owner?: { is_dev?: boolean } } };
+    assert.equal(query.where?.owner?.is_dev, false);
     if (query.by?.includes("package_id")) return [];
     return [];
   };
@@ -111,6 +116,8 @@ test("admin stats revenue uses paid orders, not legacy payments", async () => {
       });
     }
     if (text.includes("cases c")) {
+      assert.match(text, /c\.owner_auth_user_id/);
+      assert.match(text, /u\.is_dev\s*=\s*TRUE/i);
       const now = new Date();
       const buckets: Array<{ label: string; ord: number; free: number; paid: number }> = [];
       for (let i = 6; i >= 0; i--) {

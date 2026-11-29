@@ -238,17 +238,21 @@ async function computeAdminStats(period: string): Promise<AdminStatsResponse> {
     caseRows,
   ] = await Promise.all([
     // 1. Total cases
-    prisma.case.count(),
+    prisma.case.count({ where: { owner: { is_dev: false } } }),
 
     // 2. Cases by package_id — free vs paid
     prisma.case.groupBy({
       by: ["package_id"],
+      where: { owner: { is_dev: false } },
       _count: true,
     }),
 
     // 3. Conversion rate denominator
     prisma.case.count({
-      where: { user_facing_stage: { notIn: ["intake_pending", "intake_ready"] } },
+      where: {
+        user_facing_stage: { notIn: ["intake_pending", "intake_ready"] },
+        owner: { is_dev: false },
+      },
     }),
 
     // 4. Total revenue from paid orders
@@ -263,18 +267,21 @@ async function computeAdminStats(period: string): Promise<AdminStatsResponse> {
       where: {
         sla_deadline_at: { lte: now },
         internal_status: { notIn: ["done", "cancelled"] },
+        owner: { is_dev: false },
       },
     }),
 
     // 6. Cases by stage
     prisma.case.groupBy({
       by: ["user_facing_stage"],
+      where: { owner: { is_dev: false } },
       _count: true,
     }),
 
     // 7. Supporter groups
     prisma.case.groupBy({
       by: ["assigned_supporter_auth_user_id"],
+      where: { owner: { is_dev: false } },
       _count: true,
     }),
 
@@ -307,6 +314,9 @@ async function computeAdminStats(period: string): Promise<AdminStatsResponse> {
       LEFT JOIN cases c
         ON c.created_at >= b.start_date
        AND c.created_at <= b.end_date
+       AND NOT EXISTS (
+         SELECT 1 FROM users u WHERE u.id = c.owner_auth_user_id AND u.is_dev = TRUE
+       )
       GROUP BY b.label, b.ord
       ORDER BY b.ord
     `,
