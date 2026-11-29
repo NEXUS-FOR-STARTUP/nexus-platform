@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { Alert, Button, Pagination, Select, TextInput } from "@mantine/core";
 import { useDebouncedValue } from "@mantine/hooks";
 import { ArrowLeft, Plus, MagnifyingGlass as Search } from "@phosphor-icons/react";
@@ -24,19 +25,34 @@ import WriteOffModal from "./_components/WriteOffModal";
 const STATUS_OPTIONS = RECEIVABLE_STATUSES.map((s) => ({ value: s, label: RECEIVABLE_STATUS_LABELS[s] }));
 
 export default function AdminReceivablesPage() {
+  return (
+    <Suspense fallback={<LoadingSkeleton variant="table-row" count={4} />}>
+      <AdminReceivablesPageWithSearch />
+    </Suspense>
+  );
+}
+
+function AdminReceivablesPageWithSearch() {
+  const searchParams = useSearchParams();
+  const querySearch = searchParams.get("search") ?? "";
+  return <AdminReceivablesPageInner key={querySearch} initialSearch={querySearch} />;
+}
+
+function AdminReceivablesPageInner({ initialSearch }: { initialSearch: string }) {
   const [status, setStatus] = useState<ReceivableStatus | null>(null);
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(initialSearch);
   const [debouncedSearch] = useDebouncedValue(search, 300);
   const [page, setPage] = useState(1);
   const [creating, setCreating] = useState(false);
   const [active, setActive] = useState<{ action: ReceivableAction; receivable: AdminReceivable } | null>(null);
 
+  const { data: systemAccount, isLoading: isSystemAccountLoading } = useReceivableSystemAccount();
   const { data, isLoading, error } = useReceivables({
     status: status ?? undefined,
     search: debouncedSearch,
     page,
+    enabled: Boolean(systemAccount),
   });
-  const { data: systemAccount } = useReceivableSystemAccount();
   const closeActive = () => setActive(null);
   const totalPages = data ? Math.max(1, Math.ceil(data.total / data.page_size)) : 1;
 
@@ -63,7 +79,7 @@ export default function AdminReceivablesPage() {
         <TextInput
           className="w-72"
           size="sm"
-          placeholder="Tìm mã khoản, tên khách, SĐT, email"
+          placeholder="Tìm mã khoản, tên khách, số điện thoại, email"
           leftSection={<Search className="h-4 w-4" />}
           value={search}
           onChange={(e) => {
@@ -87,7 +103,13 @@ export default function AdminReceivablesPage() {
 
       {data ? <ReceivablesSummary totalOutstanding={data.total_outstanding} overdueCount={data.overdue_count} /> : null}
 
-      {isLoading ? (
+      {isSystemAccountLoading ? (
+        <LoadingSkeleton variant="table-row" count={4} />
+      ) : !systemAccount ? (
+        <Alert color="yellow" title="Không có quyền truy cập">
+          Chỉ tài khoản hệ thống được cấu hình mới xem được khoản phải thu.
+        </Alert>
+      ) : isLoading ? (
         <LoadingSkeleton variant="table-row" count={4} />
       ) : error || !data ? (
         <Alert color="red" title="Lỗi">

@@ -8,6 +8,7 @@ export interface UseReceivablesParams {
   status?: ReceivableStatus;
   search?: string;
   page?: number;
+  enabled?: boolean;
 }
 
 export function useReceivables(params: UseReceivablesParams = {}) {
@@ -25,5 +26,6 @@ export function useReceivables(params: UseReceivablesParams = {}) {
     },
     placeholderData: keepPreviousData,
     refetchInterval: 5000,
+    enabled: params.enabled ?? true,
   });
 }
