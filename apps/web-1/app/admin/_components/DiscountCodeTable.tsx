@@ -1,6 +1,7 @@
 "use client";
 
 import { Badge, Switch, Table, Text } from "@mantine/core";
+import { STAGES } from "@app/shared/stages";
 import type { AdminDiscountCode, AdminDiscountCodeStatus } from "@repo/validation";
 
 const DATE_FORMATTER = new Intl.DateTimeFormat("vi-VN");
@@ -40,7 +41,7 @@ export default function DiscountCodeTable({ codes, isLoading, isUpdating, onTogg
           <Table.Tr key={item.id}>
             <Table.Td><Text fw={600} ff="monospace">{item.code}</Text></Table.Td>
             <Table.Td><Badge variant="light">{item.percent_off}%</Badge></Table.Td>
-            <Table.Td>{item.service_type_code}</Table.Td>
+            <Table.Td>{STAGES.find((s) => s.serviceType === item.service_type_code)?.name ?? item.service_type_code}</Table.Td>
             <Table.Td>
               {item.owner_user_id ? (
                 <>

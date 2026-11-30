@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Button, Group, NumberInput, Select, TextInput } from "@mantine/core";
 import { Plus } from "@phosphor-icons/react";
+import { STAGES } from "@app/shared/stages";
 import { DISCOUNT_DEFAULT_VALID_DAYS, type CreateDiscountCodeInput } from "@repo/validation";
 import type { DiscountServiceType } from "../hooks/useAdminDiscountCodes";
 
@@ -48,7 +49,8 @@ export default function DiscountCodeForm({ serviceTypes, isSubmitting, onSubmit 
       <Select
         label="Dịch vụ"
         placeholder="Chọn dịch vụ"
-        data={serviceTypes.map((t) => ({ value: t.id, label: t.name }))}
+        // Stage name, never the internal service code; an unmapped service keeps its DB name.
+        data={serviceTypes.map((t) => ({ value: t.id, label: STAGES.find((s) => s.serviceType === t.code)?.name ?? t.name }))}
         value={serviceTypeId}
         onChange={setServiceTypeId}
       />
