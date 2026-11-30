@@ -47,6 +47,9 @@ ENV NEXT_PUBLIC_ZALO_GROUP_URL=$NEXT_PUBLIC_ZALO_GROUP_URL
 # cần quay lại workspace cũ (Next.js inline giá trị này lúc build).
 ARG NEXT_PUBLIC_JOURNEY_WORKSPACE=true
 ENV NEXT_PUBLIC_JOURNEY_WORKSPACE=$NEXT_PUBLIC_JOURNEY_WORKSPACE
+# Một gói/đơn. Bật `=true` chỉ khi cần mua nhiều gói trong 1 đơn (Next.js inline lúc build).
+ARG NEXT_PUBLIC_ALLOW_MULTI_PACKAGE_ORDER=false
+ENV NEXT_PUBLIC_ALLOW_MULTI_PACKAGE_ORDER=$NEXT_PUBLIC_ALLOW_MULTI_PACKAGE_ORDER
 ENV NODE_ENV=production
 
 RUN bun run --filter @repo/validation build && bun run --filter nexus-platform-web-1 build

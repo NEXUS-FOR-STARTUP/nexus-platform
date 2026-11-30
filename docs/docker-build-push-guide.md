@@ -11,6 +11,7 @@ Guide build và push Docker images cho Nexus Platform lên Docker Hub.
 > - `NEXT_PUBLIC_JOURNEY_WORKSPACE`: `page.tsx` của case workspace rẽ nhánh `process.env.NEXT_PUBLIC_JOURNEY_WORKSPACE === "true"`; inline thành `false` → nhánh workspace mới bị dead-code-eliminate → **prod rơi về giao diện workspace cũ dù image đúng commit**. Set trong `.env.prod`/compose vô tác dụng.
 >
 > **Phải có cả 3 `--build-arg` trong lệnh `docker build` web image.**
+> `NEXT_PUBLIC_ALLOW_MULTI_PACKAGE_ORDER` (optional, default `false`): cờ mua nhiều gói/đơn. Mặc định 1 gói/đơn để mỗi lượt mua tính là 1 đơn KPI; truyền `--build-arg NEXT_PUBLIC_ALLOW_MULTI_PACKAGE_ORDER=true` để bật lại hành vi cũ.
 > Kiểm tra bằng cách grep bundle trong image (env runtime **không** chứa NEXT_PUBLIC_* — chúng chỉ tồn tại ở build stage):
 > ```bash
 > docker run --rm --entrypoint sh lgdlong/nexus-web:latest -c \

@@ -5,6 +5,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { notifications } from "@mantine/notifications";
 import { isAxiosError } from "axios";
 import { apiClient } from "@/lib/api-client";
+import { orderQuantity } from "@/lib/order-quantity";
 
 interface PlaceOrderInput {
   packageId: string;
@@ -24,7 +25,7 @@ export function usePlaceServiceOrder(caseId: string) {
     mutationFn: async ({ packageId, quantity, discountCode }: PlaceOrderInput) => {
       const res = await apiClient.post("/orders", {
         idempotency_key: sessionKeyRef.current,
-        items: [{ package_id: packageId, quantity, manual_trigger: true, metadata_json: { case_id: caseId } }],
+        items: [{ package_id: packageId, quantity: orderQuantity(quantity), manual_trigger: true, metadata_json: { case_id: caseId } }],
         ...(discountCode ? { discount_code: discountCode } : {}),
       });
       return res.data;

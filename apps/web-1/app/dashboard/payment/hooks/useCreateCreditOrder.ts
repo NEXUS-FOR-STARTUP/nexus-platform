@@ -1,5 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
 import { apiClient } from "@/lib/api-client";
+import { orderQuantity } from "@/lib/order-quantity";
 
 export interface CreateCreditOrderInput {
   orderIdempotencyKey: string;
@@ -15,6 +16,7 @@ export interface CreateCreditOrderResponse {
   orderId: string;
   totalAmount: number;
   status: string;
+  totalCredits: number;
 }
 
 export function useCreateCreditOrder() {
@@ -25,7 +27,7 @@ export function useCreateCreditOrder() {
         items: [
           {
             package_id: packageId,
-            quantity,
+            quantity: orderQuantity(quantity),
             manual_trigger: manualTrigger,
             metadata_json: { case_id: caseId },
           },

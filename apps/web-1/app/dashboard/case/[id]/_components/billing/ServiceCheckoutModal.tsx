@@ -9,6 +9,7 @@ import { useServiceCatalog, filterPackagesByService } from "@/hooks/useServiceCa
 import { useShortageDepositRedirect } from "../use-shortage-deposit-redirect";
 import { usePlaceServiceOrder } from "./usePlaceServiceOrder";
 import { formatVndAmount } from "@/lib/pricing";
+import { allowMultiPackageOrder, orderQuantity } from "@/lib/order-quantity";
 import DiscountCodeInput from "../DiscountCodeInput";
 import { Button } from "../ui/Button";
 import s from "./service-checkout.module.css";
@@ -58,10 +59,13 @@ export default function ServiceCheckoutModal({
 
   const selectedPkg = availablePackages.find((p) => p.id === selectedPackageId);
   const listPrice = selectedPkg?.price ?? 0;
+  const effectiveQuantity = orderQuantity(quantity);
   // A code discounts exactly one unit; the rest pay list price (mirrors prepareOrder).
-  const totalAmount = discount ? discount.discounted_price + (quantity - 1) * listPrice : quantity * listPrice;
+  const totalAmount = discount
+    ? discount.discounted_price + (effectiveQuantity - 1) * listPrice
+    : effectiveQuantity * listPrice;
   const creditsPerPackage = selectedPkg?.credits_granted ?? 0;
-  const totalCredits = quantity * creditsPerPackage;
+  const totalCredits = effectiveQuantity * creditsPerPackage;
   const shortage = Math.max(totalAmount - walletBalance, 0);
   const hasSufficientBalance = shortage === 0;
 
@@ -74,11 +78,11 @@ export default function ServiceCheckoutModal({
   const handlePay = async () => {
     if (!selectedPackageId) return;
     if (hasSufficientBalance) {
-      placeOrder({ packageId: selectedPackageId, quantity, discountCode: discount?.code }, () => {
+      placeOrder({ packageId: selectedPackageId, quantity: effectiveQuantity, discountCode: discount?.code }, () => {
         notifications.show({
           color: "green",
           title: "Thành công",
-          message: `Đã mua thành công ${quantity * (selectedPkg?.credits_granted ?? 1)} lượt chấm ${stageName}.`,
+          message: `Đã mua thành công ${effectiveQuantity * (creditsPerPackage || 1)} lượt chấm ${stageName}.`,
         });
         onPurchased?.();
         handleClose();
@@ -86,7 +90,7 @@ export default function ServiceCheckoutModal({
     } else {
       const suggested = Math.max(shortage, MIN_TOPUP_AMOUNT);
       await startShortageDeposit({
-        quantity,
+        quantity: effectiveQuantity,
         suggestedTopup: suggested,
         packageId: selectedPackageId,
         discountCode: discount?.code,
@@ -138,11 +142,11 @@ export default function ServiceCheckoutModal({
           <div className={s.qty}>
             <span className={s.qtyLabel} id="checkout-qty-label">Số gói muốn mua</span>
             <div className={s.stepper} role="group" aria-labelledby="checkout-qty-label">
-              <button type="button" className={s.step} aria-label="Giảm số gói" disabled={quantity <= MIN_PACKAGES} onClick={() => setQuantity(clampQuantity(quantity - 1))}>
+              <button type="button" className={s.step} aria-label="Giảm số gói" disabled={!allowMultiPackageOrder || effectiveQuantity <= MIN_PACKAGES} onClick={() => setQuantity(clampQuantity(quantity - 1))}>
                 <MinusIcon size={16} aria-hidden="true" />
               </button>
-              <output className={s.qtyValue} aria-live="polite">{quantity}</output>
-              <button type="button" className={s.step} aria-label="Tăng số gói" disabled={quantity >= MAX_PACKAGES} onClick={() => setQuantity(clampQuantity(quantity + 1))}>
+              <output className={s.qtyValue} aria-live="polite">{effectiveQuantity}</output>
+              <button type="button" className={s.step} aria-label="Tăng số gói" disabled={!allowMultiPackageOrder || effectiveQuantity >= MAX_PACKAGES} onClick={() => setQuantity(clampQuantity(quantity + 1))}>
                 <PlusIcon size={16} aria-hidden="true" />
               </button>
             </div>

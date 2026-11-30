@@ -8,7 +8,6 @@ interface StartShortageDepositParams {
   quantity: number;
   suggestedTopup: number;
   packageId: string;
-  manualTrigger?: boolean;
   discountCode?: string;
 }
 
@@ -20,7 +19,6 @@ export function useShortageDepositRedirect(caseId: string) {
     quantity,
     suggestedTopup,
     packageId,
-    manualTrigger = false,
     discountCode,
   }: StartShortageDepositParams) => {
     try {

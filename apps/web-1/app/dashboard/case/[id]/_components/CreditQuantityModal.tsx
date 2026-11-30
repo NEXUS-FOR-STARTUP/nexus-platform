@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import { isAxiosError } from "axios";
 import { apiClient } from "@/lib/api-client";
 import { formatPrice, GRADING_PACKAGE_IDS } from "@/lib/pricing";
+import { allowMultiPackageOrder, orderQuantity } from "@/lib/order-quantity";
 import { usePackagePrice } from "@/lib/usePackagePrice";
 import { useWalletBalance } from "@/app/dashboard/wallet/hooks/useWallet";
 import { useShortageDepositRedirect } from "./use-shortage-deposit-redirect";
@@ -45,7 +46,8 @@ export default function CreditQuantityModal({ caseId, opened, onClose, packageId
 
   const walletBalance = walletData?.balance ?? 0;
   const isAiAudit = GRADING_PACKAGE_IDS.includes(packageId) || (pkg?.id !== undefined && GRADING_PACKAGE_IDS.includes(pkg.id));
-  const effectiveQuantity = isAiAudit ? 1 : quantity;
+  const effectiveQuantity = orderQuantity(isAiAudit ? 1 : quantity);
+  const canPickQuantity = allowMultiPackageOrder && !isAiAudit;
   const listUnitPrice = pkg?.price ?? 0;
   const totalAmount = appliedDiscount
     ? appliedDiscount.discounted_price + (effectiveQuantity - 1) * listUnitPrice
@@ -89,7 +91,7 @@ export default function CreditQuantityModal({ caseId, opened, onClose, packageId
       if (errData?.code === "INSUFFICIENT_BALANCE") {
         const needed = errData.details ? Math.max(Number(errData.details.required) - Number(errData.details.current), 0) : totalAmount;
         const suggestedTopup = Math.max(needed, MIN_TOPUP_AMOUNT);
-        void startShortageDeposit({ quantity: effectiveQuantity, suggestedTopup, packageId, manualTrigger: isManual, discountCode: appliedDiscount?.code }).finally(handleClose);
+        void startShortageDeposit({ quantity: effectiveQuantity, suggestedTopup, packageId, discountCode: appliedDiscount?.code }).finally(handleClose);
         return;
       }
       notifications.show({
@@ -111,7 +113,7 @@ export default function CreditQuantityModal({ caseId, opened, onClose, packageId
       mutation.mutate();
     } else {
       const suggestedTopup = Math.max(shortage, MIN_TOPUP_AMOUNT);
-      void startShortageDeposit({ quantity: effectiveQuantity, suggestedTopup, packageId, manualTrigger: isManual, discountCode: appliedDiscount?.code }).finally(handleClose);
+      void startShortageDeposit({ quantity: effectiveQuantity, suggestedTopup, packageId, discountCode: appliedDiscount?.code }).finally(handleClose);
     }
   };
 
@@ -125,7 +127,7 @@ export default function CreditQuantityModal({ caseId, opened, onClose, packageId
       centered
     >
       <Stack gap="md" className="pt-3">
-        {!isAiAudit && (
+        {canPickQuantity && (
           <NumberInput
             label="Số lượng gói"
             description="Từ 1 đến 50 gói"
@@ -148,7 +150,7 @@ export default function CreditQuantityModal({ caseId, opened, onClose, packageId
               {formatPrice(appliedDiscount?.discounted_price ?? listUnitPrice)}
             </span>
           </div>
-          {!isAiAudit && (
+          {canPickQuantity && (
             <div className="flex justify-between">
               <span className="text-text-muted">Số lượng</span>
               <span className="font-semibold">{effectiveQuantity}</span>
