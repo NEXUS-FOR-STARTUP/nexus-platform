@@ -24,26 +24,32 @@ function percentChange(current: number | undefined, previous: number | undefined
 }
 
 export default function StatsKpiCards({ data, previous }: StatsKpiCardsProps) {
+  // Cumulative values are all-time; deltas must compare window-scoped sums.
+  const sumCases = (trend: { free: number; paid: number }[] | undefined) =>
+    (trend ?? []).reduce((sum, point) => sum + point.free + point.paid, 0);
+  const sumRevenue = (trend: { revenue: number }[] | undefined) =>
+    (trend ?? []).reduce((sum, point) => sum + point.revenue, 0);
+
   const cards: KpiCard[] = [
     {
       label: "Tổng hồ sơ",
       value: data.totalCases.toLocaleString("en-US"),
       detail: `${data.freeCases} miễn phí · ${data.paidCases} trả phí`,
-      delta: percentChange(data.totalCases, previous?.totalCases),
+      delta: percentChange(sumCases(data.caseTrend), sumCases(previous?.caseTrend)),
       goodWhenUp: true,
     },
     {
       label: "Tỷ lệ chuyển đổi",
       value: `${data.conversionRate}%`,
       detail: "Hồ sơ chuyển sang trả phí",
-      delta: percentChange(data.conversionRate, previous?.conversionRate),
+      delta: null,
       goodWhenUp: true,
     },
     {
       label: "Doanh thu",
       value: `${data.totalRevenue.toLocaleString("en-US")} VND`,
       detail: "Tổng doanh thu tích luỹ",
-      delta: percentChange(data.totalRevenue, previous?.totalRevenue),
+      delta: percentChange(sumRevenue(data.revenueTrend), sumRevenue(previous?.revenueTrend)),
       goodWhenUp: true,
     },
     {
@@ -58,7 +64,7 @@ export default function StatsKpiCards({ data, previous }: StatsKpiCardsProps) {
       value: data.slaBreachCount,
       detail: data.slaBreachCount > 0 ? "Cần phân công lại" : "0 hồ sơ quá hạn",
       isAlert: data.slaBreachCount > 0,
-      delta: percentChange(data.slaBreachCount, previous?.slaBreachCount),
+      delta: null,
       goodWhenUp: false,
     },
   ];

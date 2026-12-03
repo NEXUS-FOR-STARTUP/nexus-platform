@@ -93,6 +93,8 @@ test("admin stats revenue uses paid orders, not legacy payments", async () => {
     const text = Array.isArray(strings) ? strings.join(" ") : String(strings?.strings ? strings.strings.join(" ") : strings);
     if (text.includes("order_items")) {
       assert.match(text, /o\.status = 'paid'/);
+      assert.match(text, /NOT EXISTS\s*\(\s*SELECT 1 FROM receivables/i);
+      assert.match(text, /u\.is_dev\s*=\s*TRUE/i);
       return [];
     }
     if (text.includes("orders o")) {
