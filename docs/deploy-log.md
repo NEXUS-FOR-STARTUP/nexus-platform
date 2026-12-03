@@ -95,3 +95,4 @@ Sau khi xác minh, ghi 1 dòng theo format trên (ví dụ: `2026-08-03 HH:MM | 
 | 2026-11-30 12:50 | 97b6f9e9 | staging | feat(admin): show stage names for discount code services | 🟢 web (NEXT_PUBLIC_ALLOW_MULTI_PACKAGE_ORDER=false) |
 | 2026-12-03 14:18 | 6edeff85 | staging | admin export rebuild: XLSX/CSV/ZIP reports, KPI/accounting sheets, include-dev toggle; api sha256:c26c78944dcc, web sha256:0458a399ad7b | 🔵 api 🟢 web |
 | 2026-12-03 15:39 | f71398dd | staging | admin export expansion: accounts/discounts/refunds/wallet sheets, cash-vs-revenue KPIs, settled aging, audit log; cached build; api sha256:b170e8be5428, web sha256:6bf394bc5fd5 | 🔵 api 🟢 web |
+| 2026-12-03 20:58 | 44a1c7b9 | staging | fix(admin): show 20 deposits per page in verification table; web sha256:334f73197b70 | 🟢 web |
