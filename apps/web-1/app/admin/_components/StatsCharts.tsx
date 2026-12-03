@@ -49,13 +49,6 @@ export default function StatsCharts({ data }: StatsChartsProps) {
           "Doanh thu": r.revenue,
         }));
 
-  // Case Trend BarChart Data
-  const caseTrendData = (data.caseTrend || []).map((c) => ({
-    label: c.label,
-    "Hồ sơ Miễn phí": c.free,
-    "Hồ sơ Trả phí": c.paid,
-  }));
-
   // User Registration Trend BarChart Data
   const userTrendData = (data.userTrend || []).map((u) => ({
     label: u.label,
@@ -74,12 +67,6 @@ export default function StatsCharts({ data }: StatsChartsProps) {
         hex: palette.hex,
       };
     });
-
-  // Supporter workload bar chart
-  const barData = (data.supporterWorkload || []).map((s) => ({
-    supporter: s.name,
-    "Số case": s.caseCount,
-  }));
 
   return (
     <div className="space-y-6">
@@ -164,87 +151,31 @@ export default function StatsCharts({ data }: StatsChartsProps) {
         </Paper>
       </SimpleGrid>
 
-      {/* Row 2: Case Growth + User Registrations + Supporter Workload BarCharts */}
-      <SimpleGrid cols={{ base: 1, md: 2, lg: 3 }} spacing="md">
-        <Paper
-          p="md"
-          radius="md"
-          withBorder
-          className="border-border-app bg-surface-app"
-        >
-          <Text size="sm" fw={600} className="font-heading text-text-app mb-4">
-            Tiếp nhận hồ sơ
+      {/* Row 2: User Registrations BarChart */}
+      <Paper
+        p="md"
+        radius="md"
+        withBorder
+        className="border-border-app bg-surface-app"
+      >
+        <Text size="sm" fw={600} className="font-heading text-text-app mb-4">
+          Người dùng đăng ký
+        </Text>
+        {userTrendData.length > 0 ? (
+          <BarChart
+            h={240}
+            data={userTrendData}
+            dataKey="label"
+            series={[{ name: "Người đăng ký", color: "violet.6" }]}
+            tickLine="xy"
+            gridAxis="xy"
+          />
+        ) : (
+          <Text size="xs" c="dimmed" className="py-12 text-center">
+            Chưa có người đăng ký mới
           </Text>
-          {caseTrendData.length > 0 ? (
-            <BarChart
-              h={240}
-              data={caseTrendData}
-              dataKey="label"
-              type="stacked"
-              series={[
-                { name: "Hồ sơ Miễn phí", color: "blue.3" },
-                { name: "Hồ sơ Trả phí", color: "blue.7" },
-              ]}
-              tickLine="xy"
-              gridAxis="xy"
-            />
-          ) : (
-            <Text size="xs" c="dimmed" className="py-12 text-center">
-              Chưa có dữ liệu hồ sơ
-            </Text>
-          )}
-        </Paper>
-
-        <Paper
-          p="md"
-          radius="md"
-          withBorder
-          className="border-border-app bg-surface-app"
-        >
-          <Text size="sm" fw={600} className="font-heading text-text-app mb-4">
-            Phân bổ Supporter
-          </Text>
-          {barData.length > 0 ? (
-            <BarChart
-              h={240}
-              data={barData}
-              dataKey="supporter"
-              series={[{ name: "Số case", color: "teal.6" }]}
-              tickLine="xy"
-              gridAxis="xy"
-            />
-          ) : (
-            <Text size="xs" c="dimmed" className="py-12 text-center">
-              Chưa có Supporter được phân công
-            </Text>
-          )}
-        </Paper>
-
-        <Paper
-          p="md"
-          radius="md"
-          withBorder
-          className="border-border-app bg-surface-app"
-        >
-          <Text size="sm" fw={600} className="font-heading text-text-app mb-4">
-            Người dùng đăng ký
-          </Text>
-          {userTrendData.length > 0 ? (
-            <BarChart
-              h={240}
-              data={userTrendData}
-              dataKey="label"
-              series={[{ name: "Người đăng ký", color: "violet.6" }]}
-              tickLine="xy"
-              gridAxis="xy"
-            />
-          ) : (
-            <Text size="xs" c="dimmed" className="py-12 text-center">
-              Chưa có người đăng ký mới
-            </Text>
-          )}
-        </Paper>
-      </SimpleGrid>
+        )}
+      </Paper>
     </div>
   );
 }

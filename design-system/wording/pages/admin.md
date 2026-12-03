@@ -222,13 +222,9 @@
 | admin.stats.charts.stages.stage.rejected | `StatsCharts` > stage label (`StatsCharts.tsx:12–23`) | Item | Từ chối | — | mapping for `rejected` |
 | admin.stats.charts.stages.stage.closed | `StatsCharts` > stage label (`StatsCharts.tsx:12–23`) | Item | Đã đóng | — | mapping for `closed` |
 | admin.stats.charts.stages.empty | `StatsCharts` > Donut Paper > empty text (`StatsCharts.tsx:154–156`) | Empty state | Chưa có hồ sơ trong hệ thống | — | `donutData.length === 0` |
-| admin.stats.charts.growth.title | `StatsCharts` > Case Growth Paper > `Text` (`StatsCharts.tsx:169–171`) | Heading | Tiếp nhận hồ sơ | — | default |
-| admin.stats.charts.growth.seriesFree | `StatsCharts` > Case Growth Paper > series (`StatsCharts.tsx:179`) | Item | Hồ sơ Miễn phí | — | stacked bar legend |
-| admin.stats.charts.growth.seriesPaid | `StatsCharts` > Case Growth Paper > series (`StatsCharts.tsx:180`) | Item | Hồ sơ Trả phí | — | stacked bar legend |
-| admin.stats.charts.growth.empty | `StatsCharts` > Case Growth Paper > empty text (`StatsCharts.tsx:186–188`) | Empty state | Chưa có dữ liệu hồ sơ | — | `caseTrendData.length === 0` |
-| admin.stats.charts.workload.title | `StatsCharts` > Supporter Workload Paper > `Text` (`StatsCharts.tsx:198–200`) | Heading | Phân bổ Supporter | — | default |
-| admin.stats.charts.workload.series | `StatsCharts` > Supporter Workload Paper > series (`StatsCharts.tsx:206`) | Item | Số case | — | bar series label |
-| admin.stats.charts.workload.empty | `StatsCharts` > Supporter Workload Paper > empty text (`StatsCharts.tsx:211–213`) | Empty state | Chưa có Supporter được phân công | — | `barData.length === 0` |
+| admin.stats.charts.registrations.title | `StatsCharts` > Registrations Paper > `Text` | Heading | Người dùng đăng ký | — | default |
+| admin.stats.charts.registrations.series | `StatsCharts` > Registrations Paper > series | Item | Người đăng ký | — | bar series label |
+| admin.stats.charts.registrations.empty | `StatsCharts` > Registrations Paper > empty text | Empty state | Chưa có người đăng ký mới | — | `userTrendData.length === 0` |
 
 ### 2.5 Tab Duyệt thanh toán / nạp tiền (Deposit Verification Table & Modals)
 
