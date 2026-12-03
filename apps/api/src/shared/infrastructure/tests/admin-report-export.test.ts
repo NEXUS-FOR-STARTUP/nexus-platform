@@ -194,8 +194,10 @@ test("zip bundle keeps manifest hashes", async () => {
   assert.ok(names.includes("nap-tien.csv"));
   assert.ok(names.includes("tu-dien-cot.csv"));
   const manifest = JSON.parse(await zip.file("manifest.json")!.async("string"));
+  assert.strictEqual(manifest.schema_version, 2);
   assert.strictEqual(manifest.range.timezone, "Asia/Ho_Chi_Minh");
   assert.strictEqual(manifest.dev_users_excluded, 2);
+  assert.strictEqual(typeof manifest.files[0].rows, "number");
   assert.ok(manifest.files.length >= 4);
   assert.match(manifest.files[0].sha256, /^[a-f0-9]{64}$/);
 });
@@ -219,12 +221,33 @@ test("workbook has human-readable sheets and money formats", async () => {
   assert.strictEqual(orders.getCell("G2").numFmt, '#,##0" đ"');
   assert.strictEqual(orders.getCell("G2").value, 100);
   assert.match(String(orders.getCell("T2").value), /hạng mục/);
+  const discounts = workbook.getWorksheet("Mã giảm giá")!;
+  assert.strictEqual(discounts.getCell("D2").value, 0.2);
+  assert.strictEqual(discounts.getCell("D2").numFmt, "0.0%");
   const wallets = workbook.getWorksheet("Số dư ví")!;
   assert.strictEqual(wallets.getCell("E2").value, 500);
   assert.strictEqual(wallets.getCell("F2").value, 300);
   const summary = workbook.getWorksheet("Tổng hợp")!;
   const values = summary.getColumn(2).values.map(String);
   assert.ok(values.includes("Doanh thu (đơn đã thanh toán)"));
+});
+
+test("receivables already settled do not look overdue", async () => {
+  const { buildCsv } = await import("../../../modules/admin/application/export/build-csv.js");
+  const row = fixture().receivables[0];
+  const csv = buildCsv(
+    fixture({ receivables: [{ ...row, outstanding: 0, paid: 100, overdue: false, aging_bucket: "settled" }] }),
+    "receivables",
+  );
+  assert.match(csv, /settled/);
+  assert.doesNotMatch(csv, /0-30/);
+});
+
+test("accounts CSV exposes period flags", async () => {
+  const { buildCsv } = await import("../../../modules/admin/application/export/build-csv.js");
+  const csv = buildCsv(fixture(), "accounts");
+  assert.match(csv, /paid_in_range,settled_in_range/);
+  assert.match(csv, /true,true/);
 });
 
 test("parseSections rejects unknown section", async () => {
