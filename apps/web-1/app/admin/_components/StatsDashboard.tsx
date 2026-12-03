@@ -75,13 +75,6 @@ export default function StatsDashboard({
           >
             <CaretRight size={16} />
           </ActionIcon>
-          <Checkbox
-            size="xs"
-            label="So sánh kỳ trước"
-            checked={compareEnabled}
-            onChange={(event) => onCompareChange(event.currentTarget.checked)}
-            className="font-body"
-          />
           <Select
             size="sm"
             radius="md"
@@ -90,6 +83,13 @@ export default function StatsDashboard({
             data={PERIOD_OPTIONS}
             allowDeselect={false}
             w={160}
+            className="font-body"
+          />
+          <Checkbox
+            size="xs"
+            label="So sánh kỳ trước"
+            checked={compareEnabled}
+            onChange={(event) => onCompareChange(event.currentTarget.checked)}
             className="font-body"
           />
         </Group>
