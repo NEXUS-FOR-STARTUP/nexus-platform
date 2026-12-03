@@ -201,13 +201,18 @@
 | admin.stats.kpi.revenue.label | `StatsKpiCards` > Card 3 label (`StatsKpiCards.tsx:24–27`) | Label | Doanh thu | — | default |
 | admin.stats.kpi.revenue.value | `StatsKpiCards` > Card 3 value (`StatsKpiCards.tsx:25`) | Item | `<code>{data.totalRevenue.toLocaleString("en-US")} VND</code>` | — | default |
 | admin.stats.kpi.revenue.detail | `StatsKpiCards` > Card 3 detail (`StatsKpiCards.tsx:26`) | Description | Tổng doanh thu tích luỹ | — | default |
-| admin.stats.kpi.slaBreach.label | `StatsKpiCards` > Card 4 label (`StatsKpiCards.tsx:29–33`) | Label | Quá hạn SLA | — | default |
-| admin.stats.kpi.slaBreach.value | `StatsKpiCards` > Card 4 value (`StatsKpiCards.tsx:30`) | Item | `<code>{data.slaBreachCount}</code>` | — | styled with `text-danger` when > 0 |
-| admin.stats.kpi.slaBreach.detailAlert | `StatsKpiCards` > Card 4 detail (`StatsKpiCards.tsx:31`) | Description | Cần phân công lại | — | rendered when `data.slaBreachCount > 0` |
-| admin.stats.kpi.slaBreach.detailZero | `StatsKpiCards` > Card 4 detail (`StatsKpiCards.tsx:31`) | Description | 0 hồ sơ quá hạn | — | rendered when `data.slaBreachCount === 0` |
+| admin.stats.kpi.users.label | `StatsKpiCards` > Card 4 label | Label | Người dùng | — | default |
+| admin.stats.kpi.users.value | `StatsKpiCards` > Card 4 value | Item | `<code>{data.totalUsers.toLocaleString("en-US")}</code>` | — | `—` when API omits `totalUsers` |
+| admin.stats.kpi.users.detail | `StatsKpiCards` > Card 4 detail | Description | `+<code>{data.newUsers}</code>` đăng ký trong kỳ | — | default |
+| admin.stats.kpi.delta | `StatsKpiCards` > Card 1–5 footer | Description | ▲/▼/— `<code>{x}</code>`% so với kỳ trước | — | rendered when previous window has a non-zero value |
+| admin.stats.kpi.slaBreach.label | `StatsKpiCards` > Card 5 label (`StatsKpiCards.tsx:29–33`) | Label | Quá hạn SLA | — | default |
+| admin.stats.kpi.slaBreach.value | `StatsKpiCards` > Card 5 value (`StatsKpiCards.tsx:30`) | Item | `<code>{data.slaBreachCount}</code>` | — | styled with `text-danger` when > 0 |
+| admin.stats.kpi.slaBreach.detailAlert | `StatsKpiCards` > Card 5 detail (`StatsKpiCards.tsx:31`) | Description | Cần phân công lại | — | rendered when `data.slaBreachCount > 0` |
+| admin.stats.kpi.slaBreach.detailZero | `StatsKpiCards` > Card 5 detail (`StatsKpiCards.tsx:31`) | Description | 0 hồ sơ quá hạn | — | rendered when `data.slaBreachCount === 0` |
 | admin.stats.charts.revenue.title | `StatsCharts` > Revenue Paper > `Text` (`StatsCharts.tsx:89–91`) | Heading | Doanh thu | — | default |
 | admin.stats.charts.revenue.unit | `StatsCharts` > Revenue Paper > unit (`StatsCharts.tsx:92–94`) | Label | VND | — | default |
 | admin.stats.charts.revenue.series | `StatsCharts` > Revenue Paper > series name (`StatsCharts.tsx:101`) | Item | Doanh thu | — | chart legend/series label |
+| admin.stats.charts.revenue.previousSeries | `StatsCharts` > Revenue Paper > series name | Item | Kỳ trước | — | rendered when previous window has matching bucket count |
 | admin.stats.charts.revenue.empty | `StatsCharts` > Revenue Paper > empty text (`StatsCharts.tsx:112–114`) | Empty state | Chưa có dữ liệu giao dịch | — | `areaChartData.length === 0` |
 | admin.stats.charts.stages.title | `StatsCharts` > Donut Paper > `Text` (`StatsCharts.tsx:124–126`) | Heading | Trạng thái hồ sơ | — | default |
 | admin.stats.charts.stages.chartLabel | `StatsCharts` > DonutChart (`StatsCharts.tsx:133`) | Item | `<code>{data.totalCases}</code>` hồ sơ | — | centered donut label |
@@ -225,6 +230,8 @@
 | admin.stats.charts.registrations.title | `StatsCharts` > Registrations Paper > `Text` | Heading | Người dùng đăng ký | — | default |
 | admin.stats.charts.registrations.series | `StatsCharts` > Registrations Paper > series | Item | Người đăng ký | — | bar series label |
 | admin.stats.charts.registrations.empty | `StatsCharts` > Registrations Paper > empty text | Empty state | Chưa có người đăng ký mới | — | `userTrendData.length === 0` |
+| admin.stats.charts.services.title | `StatsCharts` > Services Paper > `Text` | Heading | Doanh thu theo dịch vụ | — | default |
+| admin.stats.charts.services.empty | `StatsCharts` > Services Paper > empty text | Empty state | Chưa có doanh thu theo dịch vụ | — | `serviceChartData.length === 0` |
 
 ### 2.5 Tab Duyệt thanh toán / nạp tiền (Deposit Verification Table & Modals)
 

@@ -125,6 +125,7 @@ function AdminHubPageInner() {
   const [statsPeriod, setStatsPeriod] = useState("30d");
   const [statsOffset, setStatsOffset] = useState(0);
   const statsQuery = useAdminStats(statsPeriod, statsOffset, activeSection === "stats");
+  const previousStatsQuery = useAdminStats(statsPeriod, statsOffset + 1, activeSection === "stats");
 
   const [rejectingDepositId, setRejectingDepositId] = useState<string | null>(null);
   const [approvingDepositId, setApprovingDepositId] = useState<string | null>(null);
@@ -826,6 +827,7 @@ function AdminHubPageInner() {
                 ) : (
                   <StatsDashboard
                     data={statsQuery.data}
+                    previous={previousStatsQuery.data}
                     isLoading={statsQuery.isLoading}
                     period={statsPeriod}
                     offset={statsOffset}

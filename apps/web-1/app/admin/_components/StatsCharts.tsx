@@ -1,12 +1,13 @@
 "use client";
 
-import React from "react";
 import { Paper, Text, SimpleGrid } from "@mantine/core";
 import { AreaChart, DonutChart, BarChart } from "@mantine/charts";
+import { STAGES } from "@app/shared/stages";
 import type { AdminStatsResponse } from "../hooks/useAdminStats";
 
 interface StatsChartsProps {
   data: AdminStatsResponse;
+  previous?: AdminStatsResponse;
 }
 
 const STAGE_LABELS: Record<string, string> = {
@@ -34,7 +35,11 @@ const DONUT_PALETTE = [
   { mantine: "gray.6", hex: "#64748b" },
 ];
 
-export default function StatsCharts({ data }: StatsChartsProps) {
+const SERVICE_LABELS: Record<string, string> = Object.fromEntries(
+  STAGES.filter((stage) => stage.serviceType).map((stage) => [stage.serviceType, stage.name])
+);
+
+export default function StatsCharts({ data, previous }: StatsChartsProps) {
   // Revenue AreaChart Data
   const revenueTrendData = (data.revenueTrend || []).map((r) => ({
     label: r.label,
@@ -49,10 +54,36 @@ export default function StatsCharts({ data }: StatsChartsProps) {
           "Doanh thu": r.revenue,
         }));
 
+  // Same-window comparison: bucket counts match, so index alignment is safe.
+  const previousRevenue = previous?.revenueTrend || [];
+  const withPrevious = areaChartData.length > 0 && previousRevenue.length === areaChartData.length;
+  const areaChartWithPrevious = withPrevious
+    ? areaChartData.map((row, idx) => ({ ...row, "Kỳ trước": previousRevenue[idx].revenue }))
+    : areaChartData;
+
   // User Registration Trend BarChart Data
   const userTrendData = (data.userTrend || []).map((u) => ({
     label: u.label,
     "Người đăng ký": u.count,
+  }));
+
+  // Revenue by service type, pivoted to one row per bucket
+  const serviceRows = data.serviceRevenue || [];
+  const serviceLabels = Array.from(new Set(serviceRows.map((r) => r.label)));
+  const serviceTypes = Array.from(new Set(serviceRows.map((r) => r.serviceType)));
+  const serviceByLabel = new Map<string, Record<string, number>>();
+  for (const row of serviceRows) {
+    const bucket = serviceByLabel.get(row.label) ?? {};
+    bucket[SERVICE_LABELS[row.serviceType] ?? row.serviceType] = row.revenue;
+    serviceByLabel.set(row.label, bucket);
+  }
+  const serviceChartData = serviceLabels.map((label) => ({
+    label,
+    ...serviceByLabel.get(label),
+  }));
+  const serviceSeries = serviceTypes.map((code, idx) => ({
+    name: SERVICE_LABELS[code] ?? code,
+    color: DONUT_PALETTE[idx % DONUT_PALETTE.length].mantine,
   }));
 
   // Donut Chart Data
@@ -89,9 +120,16 @@ export default function StatsCharts({ data }: StatsChartsProps) {
           {areaChartData.length > 0 ? (
             <AreaChart
               h={260}
-              data={areaChartData}
+              data={areaChartWithPrevious}
               dataKey="label"
-              series={[{ name: "Doanh thu", color: "blue.6" }]}
+              series={
+                withPrevious
+                  ? [
+                      { name: "Doanh thu", color: "blue.6" },
+                      { name: "Kỳ trước", color: "gray.4" },
+                    ]
+                  : [{ name: "Doanh thu", color: "blue.6" }]
+              }
               valueFormatter={(value) =>
                 `${Number(value).toLocaleString("en-US")} VND`
               }
@@ -151,31 +189,59 @@ export default function StatsCharts({ data }: StatsChartsProps) {
         </Paper>
       </SimpleGrid>
 
-      {/* Row 2: User Registrations BarChart */}
-      <Paper
-        p="md"
-        radius="md"
-        withBorder
-        className="border-border-app bg-surface-app"
-      >
-        <Text size="sm" fw={600} className="font-heading text-text-app mb-4">
-          Người dùng đăng ký
-        </Text>
-        {userTrendData.length > 0 ? (
-          <BarChart
-            h={240}
-            data={userTrendData}
-            dataKey="label"
-            series={[{ name: "Người đăng ký", color: "violet.6" }]}
-            tickLine="xy"
-            gridAxis="xy"
-          />
-        ) : (
-          <Text size="xs" c="dimmed" className="py-12 text-center">
-            Chưa có người đăng ký mới
+      {/* Row 2: User Registrations + Revenue by Service BarCharts */}
+      <SimpleGrid cols={{ base: 1, md: 2 }} spacing="md">
+        <Paper
+          p="md"
+          radius="md"
+          withBorder
+          className="border-border-app bg-surface-app"
+        >
+          <Text size="sm" fw={600} className="font-heading text-text-app mb-4">
+            Người dùng đăng ký
           </Text>
-        )}
-      </Paper>
+          {userTrendData.length > 0 ? (
+            <BarChart
+              h={240}
+              data={userTrendData}
+              dataKey="label"
+              series={[{ name: "Người đăng ký", color: "violet.6" }]}
+              tickLine="xy"
+              gridAxis="xy"
+            />
+          ) : (
+            <Text size="xs" c="dimmed" className="py-12 text-center">
+              Chưa có người đăng ký mới
+            </Text>
+          )}
+        </Paper>
+
+        <Paper
+          p="md"
+          radius="md"
+          withBorder
+          className="border-border-app bg-surface-app"
+        >
+          <Text size="sm" fw={600} className="font-heading text-text-app mb-4">
+            Doanh thu theo dịch vụ
+          </Text>
+          {serviceChartData.length > 0 ? (
+            <BarChart
+              h={240}
+              data={serviceChartData}
+              dataKey="label"
+              type="stacked"
+              series={serviceSeries}
+              tickLine="xy"
+              gridAxis="xy"
+            />
+          ) : (
+            <Text size="xs" c="dimmed" className="py-12 text-center">
+              Chưa có doanh thu theo dịch vụ
+            </Text>
+          )}
+        </Paper>
+      </SimpleGrid>
     </div>
   );
 }

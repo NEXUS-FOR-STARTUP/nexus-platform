@@ -2,7 +2,7 @@ import { prisma } from "../../../db.js";
 import { Prisma } from "@prisma/client";
 import { redisPublisher } from "../../ai-engine/infrastructure/queue/omp-queue.js";
 import logger from "../../../shared/infrastructure/logger.js";
-import type { AdminStatsResponse, RevenueTrendPoint, CaseTrendPoint, UserTrendPoint } from "./admin-stats.dto.js";
+import type { AdminStatsResponse, RevenueTrendPoint, CaseTrendPoint, UserTrendPoint, ServiceRevenuePoint } from "./admin-stats.dto.js";
 
 const ADMIN_STATS_CACHE_TTL_SECONDS = Number(process.env.ADMIN_STATS_CACHE_TTL_SECONDS || 30);
 const CACHE_KEY_PREFIX = "admin:stats:";
@@ -274,6 +274,7 @@ async function computeAdminStats(period: string, offset: number): Promise<AdminS
   // Run all primary aggregates and trend queries in parallel (1 round-trip)
   const [
     totalCases,
+    totalUsers,
     packageGroups,
     nonIntakeCount,
     revenueAgg,
@@ -283,9 +284,13 @@ async function computeAdminStats(period: string, offset: number): Promise<AdminS
     revenueRows,
     caseRows,
     userRows,
+    serviceRows,
   ] = await Promise.all([
     // 1. Total cases
     prisma.case.count({ where: { owner: { is_dev: false } } }),
+
+    // 1b. Total registered users (exclude system + dev accounts)
+    prisma.user.count({ where: { role: { not: "system" }, is_dev: false } }),
 
     // 2. Cases by package_id — free vs paid
     prisma.case.groupBy({
@@ -382,6 +387,26 @@ async function computeAdminStats(period: string, offset: number): Promise<AdminS
       GROUP BY b.label, b.ord
       ORDER BY b.ord
     `,
+
+    // 11. Revenue by service type per bucket (same paid-order filter as revenue trend)
+    prisma.$queryRaw<Array<{ label: string; ord: number; service_type: string; revenue: number }>>`
+      WITH bucket(label, ord, start_date, end_date) AS (VALUES ${bucketValues})
+      SELECT b.label, b.ord, oi.service_type,
+             COALESCE(SUM(oi.amount), 0)::bigint AS revenue
+      FROM bucket b
+      LEFT JOIN orders o
+        ON o.status = 'paid'
+       AND o.created_at >= b.start_date
+       AND o.created_at <= b.end_date
+       AND NOT EXISTS (SELECT 1 FROM receivables r WHERE r.order_id = o.id)
+       AND NOT EXISTS (
+         SELECT 1 FROM users u WHERE u.id = o.user_id AND u.is_dev = TRUE
+       )
+      LEFT JOIN order_items oi ON oi.order_id = o.id
+      WHERE oi.id IS NOT NULL
+      GROUP BY b.label, b.ord, oi.service_type
+      ORDER BY b.ord
+    `,
   ]);
 
   let freeCases = 0;
@@ -446,6 +471,14 @@ async function computeAdminStats(period: string, offset: number): Promise<AdminS
     count: Number(r.registrations),
   }));
 
+  const newUsers = userTrend.reduce((sum, point) => sum + point.count, 0);
+
+  const serviceRevenue: ServiceRevenuePoint[] = serviceRows.map((r) => ({
+    label: r.label,
+    serviceType: r.service_type,
+    revenue: Number(r.revenue),
+  }));
+
   // Legacy fallback for backward compatibility
   const revenueByMonth = revenueTrend.map((r) => ({
     month: r.label,
@@ -459,12 +492,15 @@ async function computeAdminStats(period: string, offset: number): Promise<AdminS
     conversionRate,
     totalRevenue,
     slaBreachCount,
+    totalUsers,
+    newUsers,
     casesByStage,
     supporterWorkload,
     revenueByMonth,
     revenueTrend,
     caseTrend,
     userTrend,
+    serviceRevenue,
     period,
     offset,
     windowLabel: buildWindowLabel(period, buckets),

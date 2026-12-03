@@ -6,7 +6,7 @@ import { getAdminStatsUseCase } from "../../../modules/admin/application/get-adm
 test("admin stats revenue uses paid orders, not legacy payments", async () => {
   const client = prisma as unknown as {
     case: { count: (...args: unknown[]) => Promise<number>; groupBy: (...args: unknown[]) => Promise<unknown[]>; findMany: (...args: unknown[]) => Promise<unknown[]> };
-    user: { findMany: (...args: unknown[]) => Promise<unknown[]> };
+    user: { findMany: (...args: unknown[]) => Promise<unknown[]>; count: (...args: unknown[]) => Promise<number> };
     order: {
       aggregate: (...args: unknown[]) => Promise<unknown>;
       findMany: (...args: unknown[]) => Promise<unknown[]>;
@@ -20,6 +20,7 @@ test("admin stats revenue uses paid orders, not legacy payments", async () => {
     caseGroupBy: client.case.groupBy,
     caseFindMany: client.case.findMany,
     userFindMany: client.user.findMany,
+    userCount: client.user.count,
     orderAggregate: client.order.aggregate,
     orderFindMany: client.order.findMany,
     paymentAggregate: client.payment.aggregate,
@@ -48,6 +49,12 @@ test("admin stats revenue uses paid orders, not legacy payments", async () => {
   };
   client.case.findMany = async () => [];
   client.user.findMany = async () => [];
+  client.user.count = async (args: unknown) => {
+    const query = args as { where?: { role?: { not?: string }; is_dev?: boolean } };
+    assert.equal(query.where?.role?.not, "system");
+    assert.equal(query.where?.is_dev, false);
+    return 0;
+  };
   client.order.aggregate = async (args: unknown) => {
     const query = args as {
       where?: { status?: string; user?: { is_dev?: boolean } };
@@ -84,6 +91,10 @@ test("admin stats revenue uses paid orders, not legacy payments", async () => {
   client.$queryRaw = async (...args: any[]) => {
     const strings = args[0];
     const text = Array.isArray(strings) ? strings.join(" ") : String(strings?.strings ? strings.strings.join(" ") : strings);
+    if (text.includes("order_items")) {
+      assert.match(text, /o\.status = 'paid'/);
+      return [];
+    }
     if (text.includes("orders o")) {
       assert.match(text, /NOT EXISTS\s*\(\s*SELECT 1 FROM users u/i);
       assert.match(text, /u\.is_dev\s*=\s*TRUE/i);
@@ -164,11 +175,15 @@ test("admin stats revenue uses paid orders, not legacy payments", async () => {
     assert.equal(result.userTrend.reduce((sum, point) => sum + point.count, 0), 0);
     assert.equal(result.offset, 0);
     assert.ok(result.windowLabel.length > 0);
+    assert.equal(result.totalUsers, 0);
+    assert.equal(result.newUsers, 0);
+    assert.equal(result.serviceRevenue.length, 0);
   } finally {
     client.case.count = original.caseCount;
     client.case.groupBy = original.caseGroupBy;
     client.case.findMany = original.caseFindMany;
     client.user.findMany = original.userFindMany;
+    client.user.count = original.userCount;
     client.order.aggregate = original.orderAggregate;
     client.order.findMany = original.orderFindMany;
     client.payment.aggregate = original.paymentAggregate;

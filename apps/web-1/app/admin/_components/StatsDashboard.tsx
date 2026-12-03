@@ -9,6 +9,7 @@ import type { AdminStatsResponse } from "../hooks/useAdminStats";
 
 interface StatsDashboardProps {
   data: AdminStatsResponse | undefined;
+  previous?: AdminStatsResponse;
   isLoading: boolean;
   period: string;
   offset: number;
@@ -27,6 +28,7 @@ const PERIOD_OPTIONS = [
 
 export default function StatsDashboard({
   data,
+  previous,
   isLoading,
   period,
   offset,
@@ -82,11 +84,11 @@ export default function StatsDashboard({
         </Group>
       </div>
 
-      {/* 4 KPI Cards */}
-      <StatsKpiCards data={data} />
+      {/* KPI Cards */}
+      <StatsKpiCards data={data} previous={previous} />
 
       {/* 4 Clean Charts */}
-      <StatsCharts data={data} />
+      <StatsCharts data={data} previous={previous} />
     </div>
   );
 }
