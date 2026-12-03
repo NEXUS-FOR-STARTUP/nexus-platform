@@ -5,8 +5,9 @@ export type ExportSection = AdminExportSection;
 
 export const SECTION_SHEETS: Record<ExportSection, string[]> = {
   summary: ["Tổng hợp"],
-  sales: ["Đơn hàng", "Chi tiết đơn"],
-  accounting: ["Nạp tiền", "Giao dịch ví", "Công nợ"],
+  accounts: ["Tài khoản"],
+  sales: ["Đơn hàng", "Chi tiết đơn", "Mã giảm giá"],
+  accounting: ["Nạp tiền", "Giao dịch ví", "Số dư ví", "Công nợ", "Hoàn tiền"],
   cases: ["Hồ sơ"],
 };
 

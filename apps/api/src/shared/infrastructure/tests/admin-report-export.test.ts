@@ -9,8 +9,10 @@ function baseOrder(overrides: Partial<ExportOrderRow> = {}): ExportOrderRow {
   return {
     id: "order-1",
     created_at: new Date("2026-11-10T03:00:00Z"),
+    user_id: "u1",
     user_name: "An",
     user_email: "an@example.com",
+    user_display: "an",
     total_amount: 100,
     list_price: 120,
     discount_amount: 20,
@@ -18,10 +20,53 @@ function baseOrder(overrides: Partial<ExportOrderRow> = {}): ExportOrderRow {
     payment_kind: "wallet",
     status: "paid",
     credits: 5,
+    case_ids: ["case-1"],
     case_codes: ["CASE0001"],
+    wallet_transaction_id: "t1",
+    receivable_code: "CN0001",
     receivable_outstanding: 0,
     mismatch: false,
     mismatch_reason: null,
+    ...overrides,
+  };
+}
+
+function baseAccount(overrides: Partial<ExportDataset["accounts"][number]> = {}): ExportDataset["accounts"][number] {
+  return {
+    user_id: "u1",
+    name: "An",
+    email: "an@example.com",
+    display_username: "an",
+    role: "student",
+    created_at: new Date("2026-11-01T03:00:00Z"),
+    email_verified: true,
+    banned: false,
+    is_dev: false,
+    signup_in_range: true,
+    case_count: 1,
+    active_case_count: 1,
+    case_created_in_range: 1,
+    free_case_count: 0,
+    paid_case_count: 1,
+    order_count: 2,
+    order_in_range: 2,
+    paid_order_count: 2,
+    settled_order_count: 2,
+    outstanding_order_count: 0,
+    paid_in_range: true,
+    settled_in_range: true,
+    paid_amount_lifetime: 150,
+    paid_amount_in_range: 150,
+    settled_amount_lifetime: 150,
+    outstanding_amount_lifetime: 0,
+    refund_amount_in_range: 0,
+    first_paid_at: new Date("2026-11-10T03:00:00Z"),
+    last_paid_at: new Date("2026-11-10T03:00:00Z"),
+    wallet_balance: 300,
+    has_purchased: true,
+    has_settled: true,
+    is_free: false,
+    segment: "settled",
     ...overrides,
   };
 }
@@ -45,24 +90,35 @@ function fixture(overrides: Partial<ExportDataset> = {}): ExportDataset {
     ],
     orderItems: [],
     deposits: [
-      { id: "d1", created_at: new Date("2026-11-05T03:00:00Z"), user_name: "An", user_email: "an@example.com", amount: 400, transfer_content: "=1+1", status: "verified", rejection_reason: null, verified_by_name: "SePay", verification_source: "auto", bank_transaction_id: "FT1", bank_credited_at: new Date("2026-11-05T03:00:00Z"), in_range: true, pending_days: null },
-      { id: "d2", created_at: new Date("2026-11-06T03:00:00Z"), user_name: "Bình", user_email: "binh@example.com", amount: 100, transfer_content: "TOPUP", status: "verified", rejection_reason: null, verified_by_name: "Admin", verification_source: "manual", bank_transaction_id: null, bank_credited_at: null, in_range: true, pending_days: null },
-      { id: "d3", created_at: new Date("2026-11-07T03:00:00Z"), user_name: "Chi", user_email: "chi@example.com", amount: 50, transfer_content: "TOPUP", status: "pending", rejection_reason: null, verified_by_name: null, verification_source: "manual", bank_transaction_id: null, bank_credited_at: null, in_range: true, pending_days: 3 },
-      { id: "d4", created_at: new Date("2026-10-20T03:00:00Z"), user_name: "Dũng", user_email: "dung@example.com", amount: 30, transfer_content: "TOPUP", status: "pending", rejection_reason: null, verified_by_name: null, verification_source: "manual", bank_transaction_id: null, bank_credited_at: null, in_range: false, pending_days: 40 },
+      { id: "d1", created_at: new Date("2026-11-05T03:00:00Z"), user_id: "u1", user_name: "An", user_email: "an@example.com", amount: 400, currency: "VND", transfer_content: "=1+1", status: "verified", rejection_reason: null, verified_by_name: "SePay", verification_source: "auto", bank_transaction_id: "FT1", bank_credited_at: new Date("2026-11-05T03:00:00Z"), in_range: true, pending_days: null },
+      { id: "d2", created_at: new Date("2026-11-06T03:00:00Z"), user_id: "u2", user_name: "Bình", user_email: "binh@example.com", amount: 100, currency: "VND", transfer_content: "TOPUP", status: "verified", rejection_reason: null, verified_by_name: "Admin", verification_source: "manual", bank_transaction_id: null, bank_credited_at: null, in_range: true, pending_days: null },
+      { id: "d3", created_at: new Date("2026-11-07T03:00:00Z"), user_id: "u3", user_name: "Chi", user_email: "chi@example.com", amount: 50, currency: "VND", transfer_content: "TOPUP", status: "pending", rejection_reason: null, verified_by_name: null, verification_source: "manual", bank_transaction_id: null, bank_credited_at: null, in_range: true, pending_days: 3 },
+      { id: "d4", created_at: new Date("2026-10-20T03:00:00Z"), user_id: "u4", user_name: "Dũng", user_email: "dung@example.com", amount: 30, currency: "VND", transfer_content: "TOPUP", status: "pending", rejection_reason: null, verified_by_name: null, verification_source: "manual", bank_transaction_id: null, bank_credited_at: null, in_range: false, pending_days: 40 },
     ],
     transactions: [
-      { id: "t1", wallet_id: "w1", created_at: new Date("2026-11-08T03:00:00Z"), user_id: "u1", user_name: "An", user_email: "an@example.com", type: "withdrawal", amount: -200, balance_before: 500, balance_after: 300, source_type: "order", source_id: "order-1", reference_type: "order", reference_id: "order-1" },
+      { id: "t1", wallet_id: "w1", created_at: new Date("2026-11-08T03:00:00Z"), user_id: "u1", user_name: "An", user_email: "an@example.com", type: "withdrawal", amount: -200, currency: "VND", balance_before: 500, balance_after: 300, source_type: "order", source_id: "order-1", reference_type: "order", reference_id: "order-1" },
+      { id: "t2", wallet_id: "w1", created_at: new Date("2026-11-12T03:00:00Z"), user_id: "u1", user_name: "An", user_email: "an@example.com", type: "refund", amount: -30, currency: "VND", balance_before: 300, balance_after: 270, source_type: "wallet", source_id: "w1", reference_type: "order", reference_id: "order-1" },
+    ],
+    walletBalances: [
+      { wallet_id: "w1", user_id: "u1", user_name: "An", user_email: "an@example.com", opening_balance: 500, closing_balance: 300, transaction_count: 1 },
     ],
     walletBalance: 300,
     walletCount: 1,
     receivables: [
-      { id: "r1", code: "CN0001", created_at: new Date("2026-11-02T03:00:00Z"), customer_name: "An", customer_phone: "0900", customer_email: "an@example.com", case_code: "CASE0001", amount_due: 100, paid: 50, outstanding: 50, due_at: new Date("2026-11-20T03:00:00Z"), overdue: true, review_reason: null, in_range: true },
+      { id: "r1", code: "CN0001", created_at: new Date("2026-11-02T03:00:00Z"), user_id: "u1", customer_name: "An", customer_phone: "0900", customer_email: "an@example.com", case_code: "CASE0001", amount_due: 100, paid: 50, outstanding: 50, due_at: new Date("2026-11-20T03:00:00Z"), overdue: true, aging_bucket: "0-30", payment_count: 1, last_payment_at: new Date("2026-11-05T03:00:00Z"), adjustment_total: 0, review_reason: null, in_range: true },
     ],
     discounts: [
-      { id: "dr1", created_at: new Date("2026-11-10T03:00:00Z"), code: "SALE20", user_email: "an@example.com", order_total: 100 },
+      { id: "dr1", created_at: new Date("2026-11-10T03:00:00Z"), code: "SALE20", percent_off: 20, service_type_name: "CP1", user_id: "u1", user_email: "an@example.com", order_id: "order-1", order_status: "paid", order_total: 100, list_price: 120, discount_amount: 20 },
+    ],
+    refunds: [
+      { id: "rf1", created_at: new Date("2026-11-12T03:00:00Z"), user_id: "u1", user_email: "an@example.com", amount: 30, source_type: "wallet", source_id: "w1", reference_type: "order", reference_id: "order-1" },
+    ],
+    accounts: [
+      baseAccount(),
+      baseAccount({ user_id: "u2", email: "binh@example.com", order_count: 0, order_in_range: 0, paid_order_count: 0, settled_order_count: 0, paid_amount_lifetime: 0, paid_amount_in_range: 0, settled_amount_lifetime: 0, wallet_balance: 0, has_purchased: false, has_settled: false, is_free: true, segment: "free", signup_in_range: false, paid_in_range: false, settled_in_range: false }),
     ],
     devUserCount: 2,
-    counts: { orders: 2, cases: 0, deposits: 4 },
+    counts: { orders: 2, cases: 0, deposits: 4, transactions: 2, receivables: 1, discounts: 1, accounts: 2, orderItems: 0, refunds: 1, walletBalances: 1 },
     ...overrides,
   };
   return dataset;
@@ -93,6 +149,10 @@ test("summary separates cash from revenue", async () => {
   assert.strictEqual(value("Tổng đơn"), 2);
   assert.strictEqual(value("Doanh thu (đơn đã thanh toán)"), 150);
   assert.strictEqual(value("Tổng giảm giá"), 20);
+  assert.strictEqual(value("Hoàn tiền trong kỳ"), 30);
+  assert.strictEqual(value("Doanh thu thuần"), 120);
+  assert.strictEqual(value("User free"), 1);
+  assert.strictEqual(value("User đã trả tiền"), 1);
   const mismatch = summary.accountingInRange.find((row) => row.label === "Số đơn lệch")?.value;
   assert.strictEqual(mismatch, 1);
   const verified = summary.accountingInRange.find((row) => row.label === "Tiền đã thu (nạp đã duyệt)")?.value;
@@ -121,8 +181,8 @@ test("CSV quotes formulas and stays UTF-8 with BOM", async () => {
   assert.ok(deposits.startsWith("\uFEFF"));
   assert.match(deposits, /'=1\+1/);
   const orders = buildCsv(fixture(), "orders");
-  assert.match(orders, /^\uFEFFid,user_email,total_amount/);
-  assert.match(orders, /\r\norder-1,an@example\.com,100,VND,paid,wallet/);
+  assert.match(orders, /^\uFEFFid,created_at,user_id,user_name,user_email/);
+  assert.match(orders, /\r\norder-1,2026-11-10T03:00:00\.000Z,u1,An,an@example\.com/);
 });
 
 test("zip bundle keeps manifest hashes", async () => {
@@ -154,11 +214,14 @@ test("workbook has human-readable sheets and money formats", async () => {
   const workbook = new ExcelJS.Workbook();
   await workbook.xlsx.load(buffer as unknown as ArrayBuffer);
   const names = workbook.worksheets.map((sheet) => sheet.name);
-  assert.deepStrictEqual(names, ["Tổng hợp", "Đơn hàng", "Chi tiết đơn", "Nạp tiền", "Giao dịch ví", "Công nợ", "Hồ sơ", "Từ điển cột"]);
+  assert.deepStrictEqual(names, ["Tổng hợp", "Đơn hàng", "Chi tiết đơn", "Mã giảm giá", "Nạp tiền", "Giao dịch ví", "Số dư ví", "Công nợ", "Hoàn tiền", "Hồ sơ", "Từ điển cột"]);
   const orders = workbook.getWorksheet("Đơn hàng")!;
-  assert.strictEqual(orders.getCell("E2").numFmt, '#,##0" đ"');
-  assert.strictEqual(orders.getCell("E2").value, 100);
-  assert.match(String(orders.getCell("O2").value), /hạng mục/);
+  assert.strictEqual(orders.getCell("G2").numFmt, '#,##0" đ"');
+  assert.strictEqual(orders.getCell("G2").value, 100);
+  assert.match(String(orders.getCell("T2").value), /hạng mục/);
+  const wallets = workbook.getWorksheet("Số dư ví")!;
+  assert.strictEqual(wallets.getCell("E2").value, 500);
+  assert.strictEqual(wallets.getCell("F2").value, 300);
   const summary = workbook.getWorksheet("Tổng hợp")!;
   const values = summary.getColumn(2).values.map(String);
   assert.ok(values.includes("Doanh thu (đơn đã thanh toán)"));
@@ -167,6 +230,6 @@ test("workbook has human-readable sheets and money formats", async () => {
 test("parseSections rejects unknown section", async () => {
   const { parseSections } = await import("../../../modules/admin/application/export/export-sections.js");
   const { AppError } = await import("../../domain/app-error.js");
-  assert.deepStrictEqual(parseSections(undefined), ["summary", "sales", "accounting", "cases"]);
+  assert.deepStrictEqual(parseSections(undefined), ["summary", "accounts", "sales", "accounting", "cases"]);
   assert.throws(() => parseSections("sales,users"), (error: unknown) => error instanceof AppError && error.status === 400);
 });

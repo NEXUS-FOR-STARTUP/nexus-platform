@@ -1,11 +1,11 @@
 ---
-title: "Xuất dữ liệu admin: báo cáo Excel theo kỳ (KPI + kế toán + phễu), ZIP toàn bộ, CSV raw"
-description: "Workbook XLSX 9 sheet (chọn phần bằng sections), ZIP toàn bộ 1 file (CSV + manifest + checksum), CSV raw cho BI; bỏ trần 10k, bỏ offset pagination, lọc kỳ VN, nhãn tiếng Việt, loại tài khoản dev, attribution kênh."
-status: in_progress
+title: "Xuất dữ liệu admin: báo cáo Excel theo kỳ (KPI + kế toán), ZIP toàn bộ, CSV raw"
+description: "Workbook XLSX 9 sheet (chọn phần bằng sections), ZIP toàn bộ 1 file (CSV + manifest + checksum), CSV raw cho BI; bỏ trần 10k, bỏ offset pagination, lọc kỳ VN, nhãn tiếng Việt, loại tài khoản dev."
+status: completed
 priority: P2
-effort: ~27h
+effort: ~21h
 branch: staging
-tags: [feature, admin, api, export, xlsx, zip, bi, accounting, kpi, funnel]
+tags: [feature, admin, api, export, xlsx, zip, bi, accounting, kpi]
 blockedBy: []
 blocks: []
 created: 2026-12-03
@@ -154,11 +154,13 @@ Sheet · Cột · Field DB · Kiểu · Mô tả · Ghi chú. Luôn có, kể c�
 
 | Phase | Name | Status |
 |---|---|---|
-| 1 | [Dataset + kỳ + nhãn](./phase-01-dataset-range-labels.md) | Pending |
-| 2 | [Workbook XLSX (sections) + ZIP + CSV](./phase-02-workbook-csv.md) | Pending |
-| 3 | [Endpoint XLSX/ZIP/CSV + UI](./phase-03-endpoints-ui.md) | Pending |
-| 4 | [Test + xác minh](./phase-04-tests-verify.md) | Pending |
-| 5 | [Attribution kênh + phễu (9 sheet)](./phase-05-attribution-funnel.md) | Pending |
+| 1 | [Dataset + kỳ + nhãn](./phase-01-dataset-range-labels.md) | Completed |
+| 2 | [Workbook XLSX (sections) + ZIP + CSV](./phase-02-workbook-csv.md) | Completed |
+| 3 | [Endpoint XLSX/ZIP/CSV + UI](./phase-03-endpoints-ui.md) | Completed |
+| 4 | [Test + xác minh](./phase-04-tests-verify.md) | Completed |
+| 5 | [Attribution kênh + phễu (9 sheet)](./phase-05-attribution-funnel.md) | Dropped |
+
+Phase 5 bỏ: không có UTM/`signup_source` cho dữ liệu cũ, view/comment phải nhập tay — không đủ tin cậy để đưa vào báo cáo tự động.
 
 M5 (preset lưu DB) **chưa lên phase**; hướng dẫn ở `research-export-modes.md`.
 

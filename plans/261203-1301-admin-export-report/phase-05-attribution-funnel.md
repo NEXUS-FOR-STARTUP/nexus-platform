@@ -1,13 +1,15 @@
 ---
 phase: 5
 title: "Attribution kênh + phễu chuyển đổi (viewer → comment → signup → paid)"
-status: pending
+status: dropped
 priority: P1
 effort: 8h
 dependencies: [1, 2]
 ---
 
 # Phase 5 — Attribution kênh + phễu chuyển đổi
+
+> **Dropped 2026-12-03.** Không triển khai: `users` không có UTM/`signup_source` cho dữ liệu cũ, view/comment không có trong DB nên phải nhập tay — số liệu không đủ tin cậy để tự động đưa vào báo cáo.
 
 ## Goal
 

@@ -4,11 +4,17 @@ import { apiClient } from "@/lib/api-client";
 import type { AdminExportPreset, AdminExportResource } from "@repo/validation";
 
 const LABELS: Record<AdminExportResource, string> = {
+  accounts: "tài khoản",
   cases: "hồ sơ",
+  orders: "đơn hàng",
+  "order-items": "chi tiết đơn",
+  discounts: "mã giảm giá",
   deposits: "nạp tiền",
   transactions: "giao dịch ví",
-  orders: "đơn hàng",
+  "wallet-balances": "số dư ví",
   receivables: "công nợ",
+  refunds: "hoàn tiền",
+  kpi: "KPI",
   xlsx: "báo cáo Excel",
   zip: "bộ CSV",
 };

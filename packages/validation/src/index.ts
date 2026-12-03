@@ -727,11 +727,17 @@ export type CaseListResponse = z.infer<typeof CaseListResponseSchema>;
 // ---------------------------------------------------------------------------
 
 export const ADMIN_EXPORT_CSV_RESOURCES = [
+  "accounts",
   "cases",
+  "orders",
+  "order-items",
+  "discounts",
   "deposits",
   "transactions",
-  "orders",
+  "wallet-balances",
   "receivables",
+  "refunds",
+  "kpi",
 ] as const;
 export type AdminExportCsvResource = (typeof ADMIN_EXPORT_CSV_RESOURCES)[number];
 
@@ -747,7 +753,7 @@ export const ADMIN_EXPORT_PRESETS = [
 ] as const;
 export type AdminExportPreset = (typeof ADMIN_EXPORT_PRESETS)[number];
 
-export const ADMIN_EXPORT_SECTIONS = ["summary", "sales", "accounting", "cases"] as const;
+export const ADMIN_EXPORT_SECTIONS = ["summary", "accounts", "sales", "accounting", "cases"] as const;
 export type AdminExportSection = (typeof ADMIN_EXPORT_SECTIONS)[number];
 
 export const AdminExportQuerySchema = z.object({

@@ -16,7 +16,7 @@ const orderListSelect = {
       quantity: true,
       unit_price: true,
       amount: true,
-      package: { select: { name: true } },
+      package: { select: { id: true, name: true } },
     },
   },
   receivable: {

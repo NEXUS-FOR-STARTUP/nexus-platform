@@ -72,6 +72,12 @@ const ORDER_STATUS: Record<string, string> = {
   cancelled: "Đã huỷ",
 };
 
+const ACCOUNT_SEGMENT: Record<string, string> = {
+  free: "Free",
+  purchased: "Đã mua",
+  settled: "Đã trả tiền",
+};
+
 const MAPS: Record<string, Record<string, string>> = {
   user_facing_stage: USER_FACING_STAGE,
   internal_status: INTERNAL_STATUS,
@@ -82,6 +88,7 @@ const MAPS: Record<string, Record<string, string>> = {
   source_type: SOURCE_TYPE,
   payment_kind: PAYMENT_KIND,
   order_status: ORDER_STATUS,
+  account_segment: ACCOUNT_SEGMENT,
 };
 
 export function label(map: keyof typeof MAPS, value: unknown): string {
@@ -118,4 +125,23 @@ export const COLUMN_DICTIONARY: DictionaryRow[] = [
   { sheet: "Hồ sơ", column: "Số lượt đã cấp", field: "sum(credit_ledgers.amount)", type: "number", description: "Tổng credit đã cấp cho hồ sơ." },
   { sheet: "Hồ sơ", column: "Số đơn", field: "count(distinct credit_ledgers.reference_id)", type: "number", description: "Số đơn gắn với hồ sơ." },
   { sheet: "Từ điển", column: "Số dư ví", field: "wallet_transactions.balance_after", type: "note", description: "Snapshot, không phải doanh thu." },
+  { sheet: "Tài khoản", column: "Mã user", field: "users.id", type: "text", description: "Khóa user ổn định; dùng để join thay vì email." },
+  { sheet: "Tài khoản", column: "Ngày đăng ký", field: "users.created_at", type: "datetime", description: "Thời điểm tạo tài khoản." },
+  { sheet: "Tài khoản", column: "Đã mua", field: "orders.status='paid'", type: "boolean", description: "Có ít nhất 1 đơn đã thanh toán, kể cả còn công nợ." },
+  { sheet: "Tài khoản", column: "Đã trả tiền", field: "orders.status='paid' AND outstanding=0", type: "boolean", description: "Có ít nhất 1 đơn đã thanh toán và không còn công nợ." },
+  { sheet: "Tài khoản", column: "Free", field: "derived", type: "boolean", description: "Chưa có đơn paid nào." },
+  { sheet: "Đơn hàng", column: "Mã user", field: "orders.user_id", type: "text", description: "Khóa user mua đơn." },
+  { sheet: "Đơn hàng", column: "Mã hồ sơ", field: "credit_ledgers.case_id", type: "text", description: "Các hồ sơ được cấp credit bởi đơn." },
+  { sheet: "Đơn hàng", column: "Mã giao dịch ví", field: "orders.wallet_transaction_id", type: "text", description: "Liên kết đơn với giao dịch ví." },
+  { sheet: "Đơn hàng", column: "Mã công nợ", field: "receivables.code", type: "text", description: "Mã công nợ của đơn trả sau." },
+  { sheet: "Mã giảm giá", column: "Giảm giá", field: "list_price - orders.total_amount", type: "money", description: "Số tiền giảm thực tế của đơn dùng mã." },
+  { sheet: "Mã giảm giá", column: "% giảm", field: "discount_codes.percent_off", type: "percent", description: "Phần trăm giảm cấu hình của mã." },
+  { sheet: "Hoàn tiền", column: "Số tiền", field: "wallet_transactions.amount", type: "money", description: "Giá trị giao dịch hoàn tiền trong kỳ." },
+  { sheet: "Số dư ví", column: "Số dư đầu kỳ", field: "wallet_transactions.balance_after", type: "money", description: "Số dư mới nhất trước ngày bắt đầu kỳ." },
+  { sheet: "Số dư ví", column: "Số dư cuối kỳ", field: "wallet_transactions.balance_after", type: "money", description: "Số dư mới nhất trước ngày kết thúc kỳ." },
+  { sheet: "Công nợ", column: "Tuổi nợ", field: "derived", type: "text", description: "0-30, 31-60, 61-90 hoặc 90+ ngày quá hạn." },
+  { sheet: "Công nợ", column: "Số lần TT", field: "count(receivable_payments)", type: "number", description: "Số lần thanh toán đã áp vào khoản nợ." },
+  { sheet: "Hồ sơ", column: "Mã user", field: "cases.owner_auth_user_id", type: "text", description: "Khóa user sở hữu hồ sơ." },
+  { sheet: "Hồ sơ", column: "Tạo trong kỳ", field: "derived", type: "boolean", description: "Hồ sơ tạo trong kỳ; false là hồ sơ còn active từ trước." },
+  { sheet: "Hồ sơ", column: "Còn hoạt động", field: "derived", type: "boolean", description: "Hồ sơ chưa done/cancelled tại cuối kỳ." },
 ];

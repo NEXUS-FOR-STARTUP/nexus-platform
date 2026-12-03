@@ -26,6 +26,7 @@ import { unbanUserUseCase } from "../application/unban-user.usecase.js";
 import { assignUserRoleUseCase } from "../application/assign-user-role.usecase.js";
 import { setUserDevFlagUseCase } from "../application/set-user-dev-flag.usecase.js";
 import { exportReportUseCase } from "../application/export/export-report.usecase.js";
+import { auditLogger } from "../../../shared/infrastructure/audit-logger.js";
 import { AdminExportQuerySchema } from "@repo/validation";
 import { listAdminOrdersUseCase } from "../application/list-admin-orders.usecase.js";
 import { getAdminOrderDetailUseCase } from "../application/get-admin-order-detail.usecase.js";
@@ -524,11 +525,28 @@ export async function exportAdminDataHandler(c: Context) {
   }
 
   try {
+    const startedAt = Date.now();
     const parsed = AdminExportQuerySchema.safeParse(c.req.query());
     if (!parsed.success) {
       return c.json({ code: "VALIDATION_ERROR", message: parsed.error.issues[0]?.message ?? "Query không hợp lệ" }, 400);
     }
     const file = await exportReportUseCase(parsed.data);
+    auditLogger.log({
+      operation: "admin.export",
+      actor_id: authResult.session.user.id,
+      actor_role: authResult.session.user.role ?? "admin",
+      resource_type: "admin_export",
+      action: parsed.data.resource,
+      metadata: {
+        preset: parsed.data.preset ?? "this_month",
+        from: parsed.data.from,
+        to: parsed.data.to,
+        sections: parsed.data.sections ?? "all",
+        include_dev: parsed.data.include_dev === "true",
+        bytes: file.body.length,
+      },
+      duration_ms: Date.now() - startedAt,
+    });
     // Buffer's ArrayBufferLike generic does not satisfy Hono's BodyInit under TS 5.9.
     const body = file.body as Uint8Array<ArrayBuffer>;
     return c.body(body, 200, {
