@@ -133,6 +133,23 @@ test("admin stats revenue uses paid orders, not legacy payments", async () => {
       }
       return buckets;
     }
+    if (text.includes("users u") && text.includes("registrations")) {
+      assert.match(text, /u\.is_dev\s*=\s*FALSE/i);
+      assert.match(text, /u\.role\s*<>\s*'system'/i);
+      const now = new Date();
+      const buckets: Array<{ label: string; ord: number; registrations: number }> = [];
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+        const dayStr = String(d.getDate()).padStart(2, "0");
+        const monthStr = String(d.getMonth() + 1).padStart(2, "0");
+        buckets.push({
+          label: `${dayStr}/${monthStr}`,
+          ord: 6 - i,
+          registrations: 0,
+        });
+      }
+      return buckets;
+    }
     return [];
   };
 
@@ -143,6 +160,8 @@ test("admin stats revenue uses paid orders, not legacy payments", async () => {
     assert.equal(result.revenueTrend.reduce((sum, point) => sum + point.revenue, 0), paidAmount);
     assert.equal(result.revenueTrend.reduce((sum, point) => sum + point.transactions, 0), 1);
     assert.equal(result.revenueTrend.filter((point) => point.revenue === 0).length, 6);
+    assert.equal(result.userTrend.length, 7);
+    assert.equal(result.userTrend.reduce((sum, point) => sum + point.count, 0), 0);
   } finally {
     client.case.count = original.caseCount;
     client.case.groupBy = original.caseGroupBy;

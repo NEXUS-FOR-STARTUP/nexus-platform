@@ -2,7 +2,7 @@ import { prisma } from "../../../db.js";
 import { Prisma } from "@prisma/client";
 import { redisPublisher } from "../../ai-engine/infrastructure/queue/omp-queue.js";
 import logger from "../../../shared/infrastructure/logger.js";
-import type { AdminStatsResponse, RevenueTrendPoint, CaseTrendPoint } from "./admin-stats.dto.js";
+import type { AdminStatsResponse, RevenueTrendPoint, CaseTrendPoint, UserTrendPoint } from "./admin-stats.dto.js";
 
 const ADMIN_STATS_CACHE_TTL_SECONDS = Number(process.env.ADMIN_STATS_CACHE_TTL_SECONDS || 30);
 const CACHE_KEY_PREFIX = "admin:stats:";
@@ -236,6 +236,7 @@ async function computeAdminStats(period: string): Promise<AdminStatsResponse> {
     supporterGroups,
     revenueRows,
     caseRows,
+    userRows,
   ] = await Promise.all([
     // 1. Total cases
     prisma.case.count({ where: { owner: { is_dev: false } } }),
@@ -320,6 +321,21 @@ async function computeAdminStats(period: string): Promise<AdminStatsResponse> {
       GROUP BY b.label, b.ord
       ORDER BY b.ord
     `,
+
+    // 10. User registrations per bucket (exclude system + dev accounts)
+    prisma.$queryRaw<Array<{ label: string; ord: number; registrations: number }>>`
+      WITH bucket(label, ord, start_date, end_date) AS (VALUES ${bucketValues})
+      SELECT b.label, b.ord,
+             COUNT(u.id)::int AS registrations
+      FROM bucket b
+      LEFT JOIN users u
+        ON u.created_at >= b.start_date
+       AND u.created_at <= b.end_date
+       AND u.role <> 'system'
+       AND u.is_dev = FALSE
+      GROUP BY b.label, b.ord
+      ORDER BY b.ord
+    `,
   ]);
 
   let freeCases = 0;
@@ -379,6 +395,11 @@ async function computeAdminStats(period: string): Promise<AdminStatsResponse> {
     paid: Number(r.paid),
   }));
 
+  const userTrend: UserTrendPoint[] = userRows.map((r) => ({
+    label: r.label,
+    count: Number(r.registrations),
+  }));
+
   // Legacy fallback for backward compatibility
   const revenueByMonth = revenueTrend.map((r) => ({
     month: r.label,
@@ -397,6 +418,7 @@ async function computeAdminStats(period: string): Promise<AdminStatsResponse> {
     revenueByMonth,
     revenueTrend,
     caseTrend,
+    userTrend,
     period,
   };
 }

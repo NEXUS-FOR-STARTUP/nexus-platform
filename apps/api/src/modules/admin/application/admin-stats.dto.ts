@@ -10,6 +10,11 @@ export interface CaseTrendPoint {
   paid: number;
 }
 
+export interface UserTrendPoint {
+  label: string;
+  count: number;
+}
+
 export interface AdminStatsResponse {
   totalCases: number;
   freeCases: number;
@@ -22,5 +27,6 @@ export interface AdminStatsResponse {
   revenueByMonth: { month: string; revenue: number }[];
   revenueTrend: RevenueTrendPoint[];
   caseTrend: CaseTrendPoint[];
+  userTrend: UserTrendPoint[];
   period: string;
 }
