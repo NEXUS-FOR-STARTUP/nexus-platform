@@ -16,7 +16,7 @@ export default function AdminDepositVerificationTable({
   onReject,
 }: AdminDepositVerificationTableProps) {
   const [activePage, setActivePage] = useState(1);
-  const itemsPerPage = 5;
+  const itemsPerPage = 20;
 
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedStatus, setSelectedStatus] = useState("all");
