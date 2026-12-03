@@ -1,7 +1,8 @@
 "use client";
 
 import React from "react";
-import { Text, Select } from "@mantine/core";
+import { Text, Select, Group, ActionIcon } from "@mantine/core";
+import { CaretLeft, CaretRight } from "@phosphor-icons/react";
 import StatsKpiCards from "./StatsKpiCards";
 import StatsCharts from "./StatsCharts";
 import type { AdminStatsResponse } from "../hooks/useAdminStats";
@@ -10,7 +11,9 @@ interface StatsDashboardProps {
   data: AdminStatsResponse | undefined;
   isLoading: boolean;
   period: string;
+  offset: number;
   onPeriodChange: (period: string) => void;
+  onOffsetChange: (offset: number) => void;
 }
 
 const PERIOD_OPTIONS = [
@@ -26,7 +29,9 @@ export default function StatsDashboard({
   data,
   isLoading,
   period,
+  offset,
   onPeriodChange,
+  onOffsetChange,
 }: StatsDashboardProps) {
   if (isLoading || !data) {
     return (
@@ -39,20 +44,42 @@ export default function StatsDashboard({
   return (
     <div className="space-y-6 font-body text-xs text-text-app">
       {/* Top Filter Bar */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between flex-wrap gap-2">
         <Text size="sm" fw={600} className="font-heading text-text-app">
           Chỉ số hoạt động
         </Text>
-        <Select
-          size="sm"
-          radius="md"
-          value={period}
-          onChange={(val) => val && onPeriodChange(val)}
-          data={PERIOD_OPTIONS}
-          allowDeselect={false}
-          w={160}
-          className="font-body"
-        />
+        <Group gap="xs">
+          <ActionIcon
+            variant="default"
+            size="lg"
+            aria-label="Kỳ trước"
+            onClick={() => onOffsetChange(offset + 1)}
+          >
+            <CaretLeft size={16} />
+          </ActionIcon>
+          <Text size="xs" c="dimmed" className="min-w-[170px] text-center font-body">
+            {data.windowLabel || ""}
+          </Text>
+          <ActionIcon
+            variant="default"
+            size="lg"
+            aria-label="Kỳ sau"
+            onClick={() => onOffsetChange(Math.max(0, offset - 1))}
+            disabled={offset === 0}
+          >
+            <CaretRight size={16} />
+          </ActionIcon>
+          <Select
+            size="sm"
+            radius="md"
+            value={period}
+            onChange={(val) => val && onPeriodChange(val)}
+            data={PERIOD_OPTIONS}
+            allowDeselect={false}
+            w={160}
+            className="font-body"
+          />
+        </Group>
       </div>
 
       {/* 4 KPI Cards */}

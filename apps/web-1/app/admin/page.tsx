@@ -123,7 +123,8 @@ function AdminHubPageInner() {
   } = useAdminPackages(activeSection === "packages");
 
   const [statsPeriod, setStatsPeriod] = useState("30d");
-  const statsQuery = useAdminStats(statsPeriod, activeSection === "stats");
+  const [statsOffset, setStatsOffset] = useState(0);
+  const statsQuery = useAdminStats(statsPeriod, statsOffset, activeSection === "stats");
 
   const [rejectingDepositId, setRejectingDepositId] = useState<string | null>(null);
   const [approvingDepositId, setApprovingDepositId] = useState<string | null>(null);
@@ -764,7 +765,12 @@ function AdminHubPageInner() {
                     data={statsQuery.data}
                     isLoading={statsQuery.isLoading}
                     period={statsPeriod}
-                    onPeriodChange={setStatsPeriod}
+                    offset={statsOffset}
+                    onPeriodChange={(next) => {
+                      setStatsPeriod(next);
+                      setStatsOffset(0);
+                    }}
+                    onOffsetChange={setStatsOffset}
                   />
                 )}
               </div>

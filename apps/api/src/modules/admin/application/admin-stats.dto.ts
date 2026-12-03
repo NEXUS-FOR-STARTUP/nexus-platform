@@ -29,4 +29,6 @@ export interface AdminStatsResponse {
   caseTrend: CaseTrendPoint[];
   userTrend: UserTrendPoint[];
   period: string;
+  offset: number;
+  windowLabel: string;
 }

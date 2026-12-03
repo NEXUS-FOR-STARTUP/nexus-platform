@@ -33,17 +33,20 @@ export interface AdminStatsResponse {
   caseTrend?: CaseTrendPoint[];
   userTrend?: UserTrendPoint[];
   period?: string;
+  offset?: number;
+  windowLabel?: string;
 }
 
-export function useAdminStats(period: string = "30d", enabled = true) {
+export function useAdminStats(period: string = "30d", offset: number = 0, enabled = true) {
   return useQuery<AdminStatsResponse>({
-    queryKey: ["admin-stats", period],
+    queryKey: ["admin-stats", period, offset],
     queryFn: async () => {
       const response = await apiClient.get("/admin/stats", {
-        params: { period },
+        params: { period, offset },
       });
       return response.data;
     },
+    placeholderData: (previousData) => previousData,
     refetchInterval: 10000,
     enabled,
   });

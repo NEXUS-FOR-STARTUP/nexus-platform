@@ -17,6 +17,7 @@ async function withTimeout<T>(promise: Promise<T>, timeoutMs = REDIS_OP_TIMEOUT_
   return Promise.race([promise, timeoutPromise]).finally(() => clearTimeout(timer));
 }
 const VALID_PERIODS = new Set(["7d", "30d", "month", "semester", "quarter", "year"]);
+const MAX_OFFSET = 520;
 
 function normalizePeriod(raw?: string): string {
   if (raw && VALID_PERIODS.has(raw.trim().toLowerCase())) {
@@ -25,9 +26,43 @@ function normalizePeriod(raw?: string): string {
   return "30d";
 }
 
+function normalizeOffset(raw?: string | number): number {
+  const n = Math.floor(Number(raw));
+  return Number.isFinite(n) && n > 0 ? Math.min(n, MAX_OFFSET) : 0;
+}
+
+// Shift the window anchor back by N full periods so prev/next navigation stays aligned.
+function shiftAnchor(now: Date, period: string, offset: number): Date {
+  if (offset === 0) return now;
+  const d = new Date(now);
+  switch (period) {
+    case "7d":
+      d.setDate(d.getDate() - 7 * offset);
+      break;
+    case "30d":
+      d.setDate(d.getDate() - 30 * offset);
+      break;
+    case "month":
+      d.setMonth(d.getMonth() - 12 * offset);
+      break;
+    case "semester":
+      d.setMonth(d.getMonth() - 24 * offset);
+      break;
+    case "quarter":
+      d.setMonth(d.getMonth() - 18 * offset);
+      break;
+    case "year":
+      d.setFullYear(d.getFullYear() - 5 * offset);
+      break;
+    default:
+      d.setDate(d.getDate() - 30 * offset);
+  }
+  return d;
+}
+
 export async function invalidateAdminStatsCache(): Promise<void> {
   if (process.env.NODE_ENV === "test") return;
-  const keys = Array.from(VALID_PERIODS, (period) => `${CACHE_KEY_PREFIX}${period}`);
+  const keys = Array.from(VALID_PERIODS, (period) => `${CACHE_KEY_PREFIX}${period}:0`);
   try {
     await withTimeout(redisPublisher.del(...keys));
   } catch (err) {
@@ -45,9 +80,9 @@ interface Bucket {
   paid: number;
 }
 
-function generateBuckets(period: string): Bucket[] {
+function generateBuckets(period: string, offset: number = 0): Bucket[] {
   const buckets: Bucket[] = [];
-  const now = new Date();
+  const now = shiftAnchor(new Date(), period, offset);
 
   if (period === "7d" || period === "30d") {
     const days = period === "7d" ? 7 : 30;
@@ -170,15 +205,16 @@ function generateBuckets(period: string): Bucket[] {
     }
   } else {
     // Default 30d
-    return generateBuckets("30d");
+    return generateBuckets("30d", offset);
   }
 
   return buckets;
 }
 
-export async function getAdminStatsUseCase(period: string = "30d"): Promise<AdminStatsResponse> {
+export async function getAdminStatsUseCase(period: string = "30d", offsetInput?: string | number): Promise<AdminStatsResponse> {
   const normalizedPeriod = normalizePeriod(period);
-  const cacheKey = `${CACHE_KEY_PREFIX}${normalizedPeriod}`;
+  const normalizedOffset = normalizeOffset(offsetInput);
+  const cacheKey = `${CACHE_KEY_PREFIX}${normalizedPeriod}:${normalizedOffset}`;
   if (process.env.NODE_ENV !== "test") {
     try {
       const cached = await withTimeout(redisPublisher.get(cacheKey));
@@ -195,7 +231,7 @@ export async function getAdminStatsUseCase(period: string = "30d"): Promise<Admi
     return existing;
   }
 
-  const queryPromise = computeAdminStats(normalizedPeriod);
+  const queryPromise = computeAdminStats(normalizedPeriod, normalizedOffset);
   inFlightStats.set(cacheKey, queryPromise);
 
   try {
@@ -213,8 +249,18 @@ export async function getAdminStatsUseCase(period: string = "30d"): Promise<Admi
   }
 }
 
-async function computeAdminStats(period: string): Promise<AdminStatsResponse> {
-  const buckets = generateBuckets(period);
+function buildWindowLabel(period: string, buckets: Bucket[]): string {
+  if (buckets.length === 0) return "";
+  const first = buckets[0];
+  const last = buckets[buckets.length - 1];
+  if (period === "7d" || period === "30d") {
+    return `${first.startDate.toLocaleDateString("vi-VN")} – ${last.endDate.toLocaleDateString("vi-VN")}`;
+  }
+  return `${first.label} – ${last.label}`;
+}
+
+async function computeAdminStats(period: string, offset: number): Promise<AdminStatsResponse> {
+  const buckets = generateBuckets(period, offset);
   const now = new Date();
 
   const bucketValues = Prisma.join(
@@ -420,6 +466,8 @@ async function computeAdminStats(period: string): Promise<AdminStatsResponse> {
     caseTrend,
     userTrend,
     period,
+    offset,
+    windowLabel: buildWindowLabel(period, buckets),
   };
 }
 

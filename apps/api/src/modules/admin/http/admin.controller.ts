@@ -309,7 +309,8 @@ export async function getAdminStatsHandler(c: Context) {
 
   try {
     const period = c.req.query("period") || "30d";
-    const stats = await getAdminStatsUseCase(period);
+    const offset = c.req.query("offset") || "0";
+    const stats = await getAdminStatsUseCase(period, offset);
     return c.json(stats);
   } catch (error: any) {
     return handleError(c, error);

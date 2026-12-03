@@ -162,6 +162,8 @@ test("admin stats revenue uses paid orders, not legacy payments", async () => {
     assert.equal(result.revenueTrend.filter((point) => point.revenue === 0).length, 6);
     assert.equal(result.userTrend.length, 7);
     assert.equal(result.userTrend.reduce((sum, point) => sum + point.count, 0), 0);
+    assert.equal(result.offset, 0);
+    assert.ok(result.windowLabel.length > 0);
   } finally {
     client.case.count = original.caseCount;
     client.case.groupBy = original.caseGroupBy;
