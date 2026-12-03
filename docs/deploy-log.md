@@ -93,3 +93,4 @@ Sau khi xác minh, ghi 1 dòng theo format trên (ví dụ: `2026-08-03 HH:MM | 
 | 2026-11-30 02:06 | 6e567444 | staging | cờ `users.is_dev` + loại tài khoản dev khỏi doanh thu admin; migration `20261130120000_user_is_dev`; api sha256:e51781a38133, web sha256:b95de4474cf5 | 🔵 api 🟢 web |
 | 2026-11-30 02:46 | 38463fef | staging | admin money audit: lọc dev khỏi case KPI, nợ outstanding, hết cắt badge news/documents; api sha256:12d4d18fc4e7, web sha256:e94279444582 | 🔵 api 🟢 web |
 | 2026-11-30 12:50 | 97b6f9e9 | staging | feat(admin): show stage names for discount code services | 🟢 web (NEXT_PUBLIC_ALLOW_MULTI_PACKAGE_ORDER=false) |
+| 2026-12-03 14:18 | 6edeff85 | staging | admin export rebuild: XLSX/CSV/ZIP reports, KPI/accounting sheets, include-dev toggle; api sha256:c26c78944dcc, web sha256:0458a399ad7b | 🔵 api 🟢 web |
