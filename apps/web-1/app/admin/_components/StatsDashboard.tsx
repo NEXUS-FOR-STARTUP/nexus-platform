@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Text, Select, Group, ActionIcon } from "@mantine/core";
+import { Text, Select, Group, ActionIcon, Checkbox } from "@mantine/core";
 import { CaretLeft, CaretRight } from "@phosphor-icons/react";
 import StatsKpiCards from "./StatsKpiCards";
 import StatsCharts from "./StatsCharts";
@@ -10,6 +10,8 @@ import type { AdminStatsResponse } from "../hooks/useAdminStats";
 interface StatsDashboardProps {
   data: AdminStatsResponse | undefined;
   previous?: AdminStatsResponse;
+  compareEnabled: boolean;
+  onCompareChange: (enabled: boolean) => void;
   isLoading: boolean;
   period: string;
   offset: number;
@@ -29,6 +31,8 @@ const PERIOD_OPTIONS = [
 export default function StatsDashboard({
   data,
   previous,
+  compareEnabled,
+  onCompareChange,
   isLoading,
   period,
   offset,
@@ -71,6 +75,13 @@ export default function StatsDashboard({
           >
             <CaretRight size={16} />
           </ActionIcon>
+          <Checkbox
+            size="xs"
+            label="So sánh kỳ trước"
+            checked={compareEnabled}
+            onChange={(event) => onCompareChange(event.currentTarget.checked)}
+            className="font-body"
+          />
           <Select
             size="sm"
             radius="md"
@@ -85,10 +96,10 @@ export default function StatsDashboard({
       </div>
 
       {/* KPI Cards */}
-      <StatsKpiCards data={data} previous={previous} />
+      <StatsKpiCards data={data} previous={compareEnabled ? previous : undefined} />
 
       {/* 4 Clean Charts */}
-      <StatsCharts data={data} previous={previous} />
+      <StatsCharts data={data} previous={compareEnabled ? previous : undefined} />
     </div>
   );
 }

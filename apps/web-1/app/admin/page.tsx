@@ -124,8 +124,13 @@ function AdminHubPageInner() {
 
   const [statsPeriod, setStatsPeriod] = useState("30d");
   const [statsOffset, setStatsOffset] = useState(0);
+  const [statsCompare, setStatsCompare] = useState(false);
   const statsQuery = useAdminStats(statsPeriod, statsOffset, activeSection === "stats");
-  const previousStatsQuery = useAdminStats(statsPeriod, statsOffset + 1, activeSection === "stats");
+  const previousStatsQuery = useAdminStats(
+    statsPeriod,
+    statsOffset + 1,
+    activeSection === "stats" && statsCompare,
+  );
 
   const [rejectingDepositId, setRejectingDepositId] = useState<string | null>(null);
   const [approvingDepositId, setApprovingDepositId] = useState<string | null>(null);
@@ -828,6 +833,8 @@ function AdminHubPageInner() {
                   <StatsDashboard
                     data={statsQuery.data}
                     previous={previousStatsQuery.data}
+                    compareEnabled={statsCompare}
+                    onCompareChange={setStatsCompare}
                     isLoading={statsQuery.isLoading}
                     period={statsPeriod}
                     offset={statsOffset}

@@ -204,6 +204,7 @@
 | admin.stats.kpi.users.label | `StatsKpiCards` > Card 4 label | Label | Người dùng | — | default |
 | admin.stats.kpi.users.value | `StatsKpiCards` > Card 4 value | Item | `<code>{data.totalUsers.toLocaleString("en-US")}</code>` | — | `—` when API omits `totalUsers` |
 | admin.stats.kpi.users.detail | `StatsKpiCards` > Card 4 detail | Description | `+<code>{data.newUsers}</code>` đăng ký trong kỳ | — | default |
+| admin.stats.compare.toggle | `StatsDashboard` > Filter bar > `Checkbox` | Toggle | So sánh kỳ trước | Bật/tắt dữ liệu kỳ trước trên KPI và chart doanh thu | default off (chỉ tải dữ liệu kỳ trước khi bật) |
 | admin.stats.kpi.delta | `StatsKpiCards` > Card 1, 3, 4 footer | Description | ▲/▼/— `<code>{x}</code>`% so với kỳ trước | — | window-scoped sums (cases, revenue, registrations); hidden when previous window is 0 |
 | admin.stats.kpi.slaBreach.label | `StatsKpiCards` > Card 5 label (`StatsKpiCards.tsx:29–33`) | Label | Quá hạn SLA | — | default |
 | admin.stats.kpi.slaBreach.value | `StatsKpiCards` > Card 5 value (`StatsKpiCards.tsx:30`) | Item | `<code>{data.slaBreachCount}</code>` | — | styled with `text-danger` when > 0 |
