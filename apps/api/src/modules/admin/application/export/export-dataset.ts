@@ -132,7 +132,7 @@ export interface ExportReceivableRow {
   outstanding: number;
   due_at: Date;
   overdue: boolean;
-  aging_bucket: "0-30" | "31-60" | "61-90" | "90+";
+  aging_bucket: "settled" | "0-30" | "31-60" | "61-90" | "90+";
   payment_count: number;
   last_payment_at: Date | null;
   adjustment_total: number;
@@ -649,7 +649,15 @@ export async function buildExportDataset(range: ExportRange, includeDev = false)
       Math.floor((range.asOf.getTime() - row.due_at.getTime()) / DAY_MS),
     );
     const aging_bucket =
-      overdueDays <= 30 ? "0-30" : overdueDays <= 60 ? "31-60" : overdueDays <= 90 ? "61-90" : "90+";
+      outstanding === 0
+        ? ("settled" as const)
+        : overdueDays <= 30
+          ? ("0-30" as const)
+          : overdueDays <= 60
+            ? ("31-60" as const)
+            : overdueDays <= 90
+              ? ("61-90" as const)
+              : ("90+" as const);
     const paymentDates = row.payments.map((payment) => payment.created_at).filter(Boolean);
     receivables.push({
       id: row.id,
@@ -764,7 +772,7 @@ export async function buildExportDataset(range: ExportRange, includeDev = false)
     if (!account) continue;
     account.order_count += 1;
     if (row.created_at.getTime() >= range.from.getTime()) account.order_in_range += 1;
-    if (row.status !== "paid") continue;
+    if (row.status !== "paid" || row.total_amount <= 0) continue;
     const applied = row.receivable
       ? row.receivable.payments.reduce((sum, payment) => sum + payment.applied_amount, 0)
       : 0;

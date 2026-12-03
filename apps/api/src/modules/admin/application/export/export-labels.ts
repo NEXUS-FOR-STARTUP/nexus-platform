@@ -139,7 +139,7 @@ export const COLUMN_DICTIONARY: DictionaryRow[] = [
   { sheet: "Hoàn tiền", column: "Số tiền", field: "wallet_transactions.amount", type: "money", description: "Giá trị giao dịch hoàn tiền trong kỳ." },
   { sheet: "Số dư ví", column: "Số dư đầu kỳ", field: "wallet_transactions.balance_after", type: "money", description: "Số dư mới nhất trước ngày bắt đầu kỳ." },
   { sheet: "Số dư ví", column: "Số dư cuối kỳ", field: "wallet_transactions.balance_after", type: "money", description: "Số dư mới nhất trước ngày kết thúc kỳ." },
-  { sheet: "Công nợ", column: "Tuổi nợ", field: "derived", type: "text", description: "0-30, 31-60, 61-90 hoặc 90+ ngày quá hạn." },
+  { sheet: "Công nợ", column: "Tuổi nợ", field: "derived", type: "text", description: "settled khi đã tất toán; còn nợ thì 0-30, 31-60, 61-90 hoặc 90+ ngày quá hạn." },
   { sheet: "Công nợ", column: "Số lần TT", field: "count(receivable_payments)", type: "number", description: "Số lần thanh toán đã áp vào khoản nợ." },
   { sheet: "Hồ sơ", column: "Mã user", field: "cases.owner_auth_user_id", type: "text", description: "Khóa user sở hữu hồ sơ." },
   { sheet: "Hồ sơ", column: "Tạo trong kỳ", field: "derived", type: "boolean", description: "Hồ sơ tạo trong kỳ; false là hồ sơ còn active từ trước." },

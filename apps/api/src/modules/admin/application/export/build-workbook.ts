@@ -106,9 +106,9 @@ export async function buildWorkbook(
         "Hồ sơ tạo trong kỳ", "Hồ sơ free", "Hồ sơ trả phí", "Tổng đơn", "Đơn trong kỳ",
         "Đơn đã TT", "Đơn đã trả đủ", "Đơn còn nợ", "Doanh thu lifetime", "Doanh thu trong kỳ",
         "Đã trả lifetime", "Còn nợ", "Hoàn tiền trong kỳ", "Lần trả đầu", "Lần trả cuối",
-        "Số dư ví", "Đã mua", "Đã trả tiền", "Free", "Phân loại",
+        "Số dư ví", "Đã mua", "Đã trả tiền", "Free", "Phân loại", "Mua trong kỳ", "Trả tiền trong kỳ",
       ],
-      widths: [38, 24, 30, 20, 10, 17, 12, 8, 8, 12, 10, 12, 14, 10, 12, 10, 10, 10, 12, 10, 16, 16, 16, 12, 16, 17, 17, 14, 9, 11, 8, 12],
+      widths: [38, 24, 30, 20, 10, 17, 12, 8, 8, 12, 10, 12, 14, 10, 12, 10, 10, 10, 12, 10, 16, 16, 16, 12, 16, 17, 17, 14, 9, 11, 8, 12, 12, 14],
       rows: dataset.accounts.map((row) => [
         row.user_id, row.name, row.email, row.display_username ?? "", row.role,
         row.created_at, row.email_verified, row.banned, row.is_dev, row.signup_in_range,
@@ -118,6 +118,7 @@ export async function buildWorkbook(
         row.paid_amount_in_range, row.settled_amount_lifetime, row.outstanding_amount_lifetime,
         row.refund_amount_in_range, row.first_paid_at, row.last_paid_at, row.wallet_balance,
         row.has_purchased, row.has_settled, row.is_free, label("account_segment", row.segment),
+        row.paid_in_range, row.settled_in_range,
       ]),
       formats: {
         6: "datetime", 21: "money", 22: "money", 23: "money", 24: "money", 25: "money",
@@ -171,7 +172,7 @@ export async function buildWorkbook(
       ],
       widths: [38, 17, 16, 9, 18, 38, 30, 38, 15, 14, 14, 14],
       rows: dataset.discounts.map((row) => [
-        row.id, row.created_at, row.code, row.percent_off, row.service_type_name ?? "",
+        row.id, row.created_at, row.code, row.percent_off / 100, row.service_type_name ?? "",
         row.user_id, row.user_email, row.order_id, label("order_status", row.order_status),
         row.order_total, row.list_price ?? "", row.discount_amount,
       ]),
@@ -204,14 +205,14 @@ export async function buildWorkbook(
       name: "Giao dịch ví",
       headers: [
         "Mã", "Ngày tạo", "Mã ví", "Mã user", "Email", "Loại", "Số tiền", "Tiền tệ",
-        "Số dư trước", "Số dư sau", "Nguồn", "Tham chiếu", "Ghi chú",
+        "Số dư trước", "Số dư sau", "Nguồn", "Mã nguồn", "Loại tham chiếu", "Mã tham chiếu",
       ],
-      widths: [38, 17, 38, 38, 30, 16, 14, 8, 14, 14, 16, 38, 30],
+      widths: [38, 17, 38, 38, 30, 16, 14, 8, 14, 14, 16, 38, 18, 38],
       rows: dataset.transactions.map((row) => [
         row.id, row.created_at, row.wallet_id, row.user_id, row.user_email,
         label("wallet_tx_type", row.type), row.amount, row.currency, row.balance_before,
-        row.balance_after, label("source_type", row.source_type), row.reference_id ?? "",
-        row.reference_type ?? "",
+        row.balance_after, label("source_type", row.source_type), row.source_id ?? "",
+        row.reference_type ?? "", row.reference_id ?? "",
       ]),
       formats: { 2: "datetime", 7: "money", 9: "money", 10: "money" },
     });

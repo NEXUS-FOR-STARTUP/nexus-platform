@@ -38,6 +38,7 @@ function buildRows(dataset: ExportDataset, resource: CsvResource): { headers: st
         "paid_amount_lifetime", "paid_amount_in_range", "settled_amount_lifetime",
         "outstanding_amount_lifetime", "refund_amount_in_range", "first_paid_at", "last_paid_at",
         "wallet_balance", "has_purchased", "has_settled", "is_free", "segment",
+        "paid_in_range", "settled_in_range",
       ],
       rows: dataset.accounts.map((row) => [
         row.user_id, row.name, row.email, row.display_username ?? "", row.role, iso(row.created_at),
@@ -47,7 +48,7 @@ function buildRows(dataset: ExportDataset, resource: CsvResource): { headers: st
         row.outstanding_order_count, row.paid_amount_lifetime, row.paid_amount_in_range,
         row.settled_amount_lifetime, row.outstanding_amount_lifetime, row.refund_amount_in_range,
         iso(row.first_paid_at), iso(row.last_paid_at), row.wallet_balance, row.has_purchased,
-        row.has_settled, row.is_free, row.segment,
+        row.has_settled, row.is_free, row.segment, row.paid_in_range, row.settled_in_range,
       ]),
     };
   }
