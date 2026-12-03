@@ -8,6 +8,18 @@
   border-right: 1px solid light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-4));
 }
 
+.navbar.navbarCollapsed {
+  width: 72px;
+}
+
+.navbarCollapsed .main {
+  display: none;
+}
+
+.collapseToggle {
+  margin-top: auto;
+}
+
 .wrapper {
   display: flex;
   flex: 1;

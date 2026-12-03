@@ -22,7 +22,7 @@ import AdminOrdersTab from "./_components/AdminOrdersTab";
 import { useAdminStats } from "./hooks/useAdminStats";
 import { useAdminWorkerStats } from "./hooks/useAdminWorkers";
 import LoadingSkeleton from "@/components/ui/LoadingSkeleton";
-import { CreditCard, Receipt, UserCheck, CheckCircle, FileText, Gear as Settings, ChartBar as BarChart3, Kanban as FolderKanban, Pulse as Activity, Users, Clock, Robot as Bot, Newspaper } from "@phosphor-icons/react";
+import { CreditCard, Receipt, UserCheck, CheckCircle, FileText, Gear as Settings, ChartBar as BarChart3, Kanban as FolderKanban, Pulse as Activity, Users, Clock, Robot as Bot, Newspaper, CaretLeft, CaretRight } from "@phosphor-icons/react";
 import { Tooltip, UnstyledButton, Title, Text, Badge, Divider } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import classes from "../../components/layout/DoubleNavbar.module.css";
@@ -130,6 +130,7 @@ function AdminHubPageInner() {
   const [approvingDepositId, setApprovingDepositId] = useState<string | null>(null);
   const setActiveSection = (tab: AdminTab) => router.replace(`/admin?tab=${tab}`);
   const [paymentFilter, setPaymentFilter] = useState<"pending" | "history">("pending");
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [workerFilter, setWorkerFilter] = useState<WorkerFilter>("all");
   const [packagesView, setPackagesView] = useState<"list" | "discounts">("list");
   const { data: workerStats } = useAdminWorkerStats(activeSection === "workers");
@@ -296,6 +297,13 @@ function AdminHubPageInner() {
       };
     }
     if (activeSection === "payments") {
+      if (paymentFilter === "history") {
+        return {
+          title: "Lịch sử giao dịch",
+          description: "Các giao dịch nạp tiền đã xác minh hoặc bị từ chối.",
+          icon: Receipt,
+        };
+      }
       return {
         title: "Duyệt minh chứng thanh toán",
         description: "Kiểm tra thông tin giao dịch chuyển khoản và ảnh đối chiếu từ học viên.",
@@ -366,6 +374,41 @@ function AdminHubPageInner() {
       };
     }
     if (activeSection === "workers") {
+      if (workerFilter === "active") {
+        return {
+          title: "Ca đang chạy",
+          description: "Các ca thẩm định AI đang thực thi trên worker.",
+          icon: Activity,
+        };
+      }
+      if (workerFilter === "waiting") {
+        return {
+          title: "Ca trong hàng đợi",
+          description: "Các ca đang chờ worker nhận xử lý.",
+          icon: Clock,
+        };
+      }
+      if (workerFilter === "stuck") {
+        return {
+          title: "Ca nghi kẹt",
+          description: "Các ca chạy quá lâu, cần kiểm tra và can thiệp.",
+          icon: Clock,
+        };
+      }
+      if (workerFilter === "failed") {
+        return {
+          title: "Ca thất bại",
+          description: "Các ca thẩm định AI thất bại, có thể chạy lại.",
+          icon: Bot,
+        };
+      }
+      if (workerFilter === "completed") {
+        return {
+          title: "Ca đã hoàn thành",
+          description: "Các ca thẩm định AI đã xử lý xong.",
+          icon: CheckCircle,
+        };
+      }
       return {
         title: "Giám sát tiến trình AI (OMP Worker)",
         description: "Theo dõi hàng đợi, trạng thái thực thi mô hình AI và xử lý các ca thẩm định kẹt.",
@@ -377,6 +420,13 @@ function AdminHubPageInner() {
         title: "Quản lý tin tức",
         description: "Quản lý bài viết và video chia sẻ kinh nghiệm khởi nghiệp trên website.",
         icon: Newspaper,
+      };
+    }
+    if (packagesView === "discounts") {
+      return {
+        title: "Mã giảm giá",
+        description: "Quản lý mã giảm giá áp dụng cho đơn hàng gói dịch vụ.",
+        icon: Settings,
       };
     }
     return {
@@ -392,7 +442,7 @@ function AdminHubPageInner() {
   return (
     <div className="flex h-[calc(100vh-64px)] w-full overflow-hidden animate-fade-in font-body text-xs text-text-app">
       {/* Sidebar Navigation (Mantine DoubleNavbar) - always visible */}
-      <nav className={classes.navbar}>
+      <nav className={`${classes.navbar} ${sidebarCollapsed ? classes.navbarCollapsed : ""}`}>
         <div className={classes.wrapper}>
           {/* Primary Rail (Icons) */}
             <aside className={classes.aside}>
@@ -484,6 +534,15 @@ function AdminHubPageInner() {
                   <Newspaper className="w-6 h-6" />
                 </UnstyledButton>
               </Tooltip>
+              <Tooltip label={sidebarCollapsed ? "Mở rộng menu" : "Thu gọn menu"} position="right" withArrow>
+                <UnstyledButton
+                  onClick={() => setSidebarCollapsed((v) => !v)}
+                  className={`${classes.mainLink} ${classes.collapseToggle}`}
+                  aria-label={sidebarCollapsed ? "Mở rộng menu" : "Thu gọn menu"}
+                >
+                  {sidebarCollapsed ? <CaretRight className="w-5 h-5" /> : <CaretLeft className="w-5 h-5" />}
+                </UnstyledButton>
+              </Tooltip>
             </aside>
 
           {/* Secondary Panel (Details / Submenu) */}
@@ -497,7 +556,9 @@ function AdminHubPageInner() {
                   {activeSection === "stats"
                     ? "Tổng quan dữ liệu vận hành."
                     : activeSection === "payments"
-                    ? "Duyệt minh chứng chuyển khoản."
+                    ? paymentFilter === "history"
+                      ? "Lịch sử nạp tiền."
+                      : "Duyệt minh chứng chuyển khoản."
                     : activeSection === "cases"
                     ? "Phân loại ý tưởng & phân công."
                     : activeSection === "documents"
@@ -508,6 +569,8 @@ function AdminHubPageInner() {
                     ? "Giám sát máy ảo OMP & hàng đợi."
                     : activeSection === "news"
                     ? "Quản lý bài viết & video chia sẻ."
+                    : packagesView === "discounts"
+                    ? "Quản lý mã giảm giá."
                     : "Cài đặt đơn giá gói dịch vụ."}
                 </Text>
               ) : null}
