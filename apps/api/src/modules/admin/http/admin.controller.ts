@@ -25,7 +25,8 @@ import { banUserUseCase } from "../application/ban-user.usecase.js";
 import { unbanUserUseCase } from "../application/unban-user.usecase.js";
 import { assignUserRoleUseCase } from "../application/assign-user-role.usecase.js";
 import { setUserDevFlagUseCase } from "../application/set-user-dev-flag.usecase.js";
-import { exportAdminDataUseCase, parseExportResource } from "../application/export-admin-data.usecase.js";
+import { exportReportUseCase } from "../application/export/export-report.usecase.js";
+import { AdminExportQuerySchema } from "@repo/validation";
 import { listAdminOrdersUseCase } from "../application/list-admin-orders.usecase.js";
 import { getAdminOrderDetailUseCase } from "../application/get-admin-order-detail.usecase.js";
 
@@ -523,17 +524,23 @@ export async function exportAdminDataHandler(c: Context) {
   }
 
   try {
-    const resource = parseExportResource(c.req.query("resource"));
-    const { csv, filename } = await exportAdminDataUseCase(resource);
-    return c.body(csv, 200, {
-      "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="${filename}"`,
+    const parsed = AdminExportQuerySchema.safeParse(c.req.query());
+    if (!parsed.success) {
+      return c.json({ code: "VALIDATION_ERROR", message: parsed.error.issues[0]?.message ?? "Query không hợp lệ" }, 400);
+    }
+    const file = await exportReportUseCase(parsed.data);
+    // Buffer's ArrayBufferLike generic does not satisfy Hono's BodyInit under TS 5.9.
+    const body = file.body as Uint8Array<ArrayBuffer>;
+    return c.body(body, 200, {
+      "Content-Type": file.contentType,
+      "Content-Disposition": `attachment; filename="${file.filename}"`,
       "Cache-Control": "no-store, private",
     });
   } catch (error: unknown) {
     return handleError(c, error);
   }
 }
+
 
 
 // ---------------------------------------------------------------------------

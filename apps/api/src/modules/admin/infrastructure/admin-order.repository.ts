@@ -5,6 +5,7 @@ const orderListSelect = {
   id: true,
   total_amount: true,
   status: true,
+  wallet_transaction_id: true,
   metadata_json: true,
   created_at: true,
   user: { select: { id: true, name: true, email: true, display_username: true, is_dev: true } },

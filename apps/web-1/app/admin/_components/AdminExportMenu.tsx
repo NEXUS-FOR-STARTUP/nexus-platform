@@ -1,44 +1,87 @@
 "use client";
 
-import { Button, Menu } from "@mantine/core";
+import { useState } from "react";
+import { Button, Checkbox, Popover, Select, Stack, Text } from "@mantine/core";
 import { DownloadSimple as Download } from "@phosphor-icons/react";
-import type { AdminExportResource } from "@repo/validation";
+import type { AdminExportPreset, AdminExportResource } from "@repo/validation";
 import { useAdminExport } from "../hooks/useAdminExport";
 
-const OPTIONS: Array<{ value: AdminExportResource; label: string }> = [
-  { value: "cases", label: "Hồ sơ (cases)" },
-  { value: "deposits", label: "Nạp tiền (deposits)" },
-  { value: "transactions", label: "Giao dịch ví (transactions)" },
-  { value: "orders", label: "Đơn hàng (orders)" },
+const PRESETS: Array<{ value: AdminExportPreset; label: string }> = [
+  { value: "this_month", label: "Tháng này" },
+  { value: "last_month", label: "Tháng trước" },
+  { value: "this_quarter", label: "Quý này" },
+  { value: "this_year", label: "Năm nay" },
+  { value: "all", label: "Tất cả" },
+];
+
+const FILES: Array<{ value: AdminExportResource; label: string; primary?: boolean }> = [
+  { value: "xlsx", label: "Excel đầy đủ (.xlsx)", primary: true },
+  { value: "zip", label: "Bộ CSV cho BI (.zip)" },
+  { value: "orders", label: "CSV đơn hàng" },
+  { value: "cases", label: "CSV hồ sơ" },
+  { value: "deposits", label: "CSV nạp tiền" },
+  { value: "transactions", label: "CSV giao dịch ví" },
+  { value: "receivables", label: "CSV công nợ" },
 ];
 
 export default function AdminExportMenu() {
-  const { exportResource, isExporting } = useAdminExport();
+  const { exportReport, isExporting } = useAdminExport();
+  const [opened, setOpened] = useState(false);
+  const [preset, setPreset] = useState<AdminExportPreset>("this_month");
+  const [includeDev, setIncludeDev] = useState(false);
+
+  const run = (resource: AdminExportResource) => {
+    setOpened(false);
+    void exportReport(resource, preset, includeDev);
+  };
 
   return (
-    <Menu shadow="md" width={240} position="bottom-end">
-      <Menu.Target>
+    <Popover opened={opened} onChange={setOpened} position="bottom-end" width={280} shadow="md">
+      <Popover.Target>
         <Button
           variant="default"
           size="sm"
           loading={isExporting}
           leftSection={<Download className="w-3.5 h-3.5" />}
           className="cursor-pointer"
+          onClick={() => setOpened((value) => !value)}
         >
           Xuất dữ liệu
         </Button>
-      </Menu.Target>
-      <Menu.Dropdown>
-        {OPTIONS.map((option) => (
-          <Menu.Item
-            key={option.value}
-            onClick={() => exportResource(option.value)}
-            className="cursor-pointer"
-          >
-            {option.label}
-          </Menu.Item>
-        ))}
-      </Menu.Dropdown>
-    </Menu>
+      </Popover.Target>
+      <Popover.Dropdown>
+        <Text size="xs" c="dimmed" mb={4}>
+          Kỳ dữ liệu
+        </Text>
+        <Select
+          size="xs"
+          mb="sm"
+          data={PRESETS}
+          value={preset}
+          onChange={(value) => value && setPreset(value as AdminExportPreset)}
+          allowDeselect={false}
+        />
+        <Checkbox
+          size="xs"
+          mb="sm"
+          label="Bao gồm tài khoản dev"
+          checked={includeDev}
+          onChange={(event) => setIncludeDev(event.currentTarget.checked)}
+        />
+        <Stack gap={4}>
+          {FILES.map((file) => (
+            <Button
+              key={file.value}
+              size="xs"
+              variant={file.primary ? "filled" : "subtle"}
+              justify="start"
+              onClick={() => run(file.value)}
+            >
+              {file.label}
+            </Button>
+          ))}
+        </Stack>
+      </Popover.Dropdown>
+    </Popover>
   );
 }

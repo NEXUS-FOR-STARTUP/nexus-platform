@@ -726,14 +726,41 @@ export type CaseListResponse = z.infer<typeof CaseListResponseSchema>;
 // Admin export (GA-10)
 // ---------------------------------------------------------------------------
 
-export const ADMIN_EXPORT_RESOURCES = ["cases", "deposits", "transactions", "orders"] as const;
+export const ADMIN_EXPORT_CSV_RESOURCES = [
+  "cases",
+  "deposits",
+  "transactions",
+  "orders",
+  "receivables",
+] as const;
+export type AdminExportCsvResource = (typeof ADMIN_EXPORT_CSV_RESOURCES)[number];
+
+export const ADMIN_EXPORT_RESOURCES = [...ADMIN_EXPORT_CSV_RESOURCES, "xlsx", "zip"] as const;
 export type AdminExportResource = (typeof ADMIN_EXPORT_RESOURCES)[number];
+
+export const ADMIN_EXPORT_PRESETS = [
+  "this_month",
+  "last_month",
+  "this_quarter",
+  "this_year",
+  "all",
+] as const;
+export type AdminExportPreset = (typeof ADMIN_EXPORT_PRESETS)[number];
+
+export const ADMIN_EXPORT_SECTIONS = ["summary", "sales", "accounting", "cases"] as const;
+export type AdminExportSection = (typeof ADMIN_EXPORT_SECTIONS)[number];
 
 export const AdminExportQuerySchema = z.object({
   resource: z.enum(ADMIN_EXPORT_RESOURCES),
+  preset: z.enum(ADMIN_EXPORT_PRESETS).optional(),
+  from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  sections: z.string().optional(),
+  include_dev: z.enum(["true", "false"]).optional(),
 });
 
 export type AdminExportQuery = z.infer<typeof AdminExportQuerySchema>;
+
 
 // ---------------------------------------------------------------------------
 // Case Chat Read State & Unread Count (GA-19)

@@ -1,54 +1,58 @@
 import { useState } from "react";
 import { notifications } from "@mantine/notifications";
 import { apiClient } from "@/lib/api-client";
-import type { AdminExportResource } from "@repo/validation";
+import type { AdminExportPreset, AdminExportResource } from "@repo/validation";
 
 const LABELS: Record<AdminExportResource, string> = {
   cases: "hồ sơ",
   deposits: "nạp tiền",
   transactions: "giao dịch ví",
   orders: "đơn hàng",
+  receivables: "công nợ",
+  xlsx: "báo cáo Excel",
+  zip: "bộ CSV",
 };
 
-function filenameFromHeader(header: string | undefined, resource: AdminExportResource): string {
+function filenameFromHeader(header: string | undefined, fallback: string): string {
   const match = header?.match(/filename="?([^"]+)"?/i);
-  if (match?.[1]) {
-    return match[1];
-  }
-  return `nexus-${resource}.csv`;
+  return match?.[1] ?? fallback;
 }
 
 export function useAdminExport() {
   const [isExporting, setIsExporting] = useState(false);
 
-  const exportResource = async (resource: AdminExportResource) => {
+  const exportReport = async (
+    resource: AdminExportResource,
+    preset: AdminExportPreset,
+    includeDev = false,
+  ) => {
     setIsExporting(true);
     try {
       const response = await apiClient.get("/admin/exports", {
-        params: { resource },
+        params: { resource, preset, include_dev: includeDev ? "true" : "false" },
         responseType: "blob",
       });
-      const blob = new Blob([response.data], { type: "text/csv;charset=utf-8" });
+      const headerValue = (name: string): string | undefined => {
+        const value = response.headers[name];
+        return typeof value === "string" ? value : undefined;
+      };
+      const contentType = headerValue("content-type") ?? "application/octet-stream";
+      const blob = new Blob([response.data], { type: contentType });
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = filenameFromHeader(
-        response.headers["content-disposition"],
-        resource,
-      );
+      link.download = filenameFromHeader(headerValue("content-disposition"), `nexus-${resource}`);
       document.body.appendChild(link);
       link.click();
       link.remove();
       URL.revokeObjectURL(url);
     } catch (error) {
-      let message = `Không tải được báo cáo ${LABELS[resource]}.`;
+      let message = `Không tải được ${LABELS[resource]}.`;
       const data = (error as { response?: { data?: unknown } })?.response?.data;
       if (data instanceof Blob) {
         try {
           const parsed = JSON.parse(await data.text()) as { message?: string };
-          if (parsed.message) {
-            message = parsed.message;
-          }
+          if (parsed.message) message = parsed.message;
         } catch {
           /* keep default */
         }
@@ -63,5 +67,5 @@ export function useAdminExport() {
     }
   };
 
-  return { exportResource, isExporting };
+  return { exportReport, isExporting };
 }
